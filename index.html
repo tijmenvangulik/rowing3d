@@ -3,19 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/icon.svg">
   <title>Stillwater • Rowing</title>
 </head>
 <body>
   <canvas></canvas>
-  <header>
+  <div id="overlay"><header>
     <h1><svg viewBox="0 0 40 24" width="40" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 8 Q6 3 11 8 T21 8 T31 8 T41 8 M1 16 Q6 11 11 16 T21 16 T31 16 T41 16"/></svg>Stillwater</h1>
-    <div><span id="distance">0</span> m　<span id="speed">0.0</span> m/s</div>
+    <nav><button id="map" aria-haspopup="dialog">Maps</button></nav><div><button id="trails" aria-pressed="true" title="Toggle trails (T)">Trails</button> <button id="drive" aria-pressed="false">Free drive</button> <button id="studio">Studio</button>　<span id="distance">0</span> m　<span id="speed">0.0</span> m/s</div>
   </header>
-  <main>
+  <canvas id="radar" width="560" height="360" aria-label="Current position" hidden></canvas>
+  <main><div id="fork"></div>
     <button id="vr" hidden>Enter VR</button>
-    <button id="row">Row</button>
+    <button id="auto">Cruise</button> <button id="row">Row</button> <button id="restart">Restart</button>
     <p id="hint">Tap Row or press Space for each stroke</p>
-  </main>
+  </main></div><button id="back" hidden>Return to lake</button>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="bar"><h2 id="picker-title">Choose a map</h2><button id="close" aria-label="Close">×</button></div>
+    <div class="columns">
+      <section><input id="search" type="search" placeholder="Find a map" aria-label="Find a map">
+        <div id="entries"></div></section>
+      <section class="detail">
+        <h3 id="title"></h3>
+        <div class="preview"><img id="thumbnail" alt=""><canvas id="mini" width="1120" height="720" title="Click to enlarge" aria-label="Route and spawn point"></canvas></div>
+        <details id="spoiler"><summary>Reveal full map · spoilers</summary>
+          <div id="mapStatus"></div><canvas id="chart" width="1120" height="720" title="Click to enlarge"></canvas>
+        </details>
+        <label for="spawn">Spawn location</label><select id="spawn"></select>
+        <button id="launch">Start rowing</button>
+      </section>
+    </div>
+  </dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -1,28 +1,43 @@
-import type { WebXRManager } from 'three'
+import { mat4, vec3 } from 'gl-matrix'
+import { XRCameraController } from '../noclip/Camera'
+import type { WebXRContext, WebXRInputManager } from '../noclip/WebXR'
+import { Motion } from '../game/motion'
 
-export async function setupVR(manager: WebXRManager, stroke: () => void) {
-  manager.enabled = true
-  manager.setReferenceSpaceType('local')
-  const button = document.querySelector<HTMLButtonElement>('#vr')!
-  const hint = document.querySelector('#hint')!
-  const xr = navigator.xr
-  if (!xr || !await xr.isSessionSupported('immersive-vr').catch(() => false)) return
+// Keep the tracking reference fixed to the seat, independent of turns in the course.
+export class Seat extends XRCameraController {
+  origin?: mat4
+  boat = mat4.create()
+  motion = new Motion()
+  worldScale = 100
 
-  hint.textContent = 'In VR, press either trigger to row'
-  button.hidden = false
-  button.onclick = async () => {
-    button.disabled = true
-    let session: XRSession | undefined
-    try {
-      session = await xr.requestSession('immersive-vr')
-      session.addEventListener('select', stroke)
-      session.addEventListener('end', () => { button.disabled = false })
-      await manager.setSession(session)
-    } catch (error) {
-      console.error(error)
-      button.disabled = false
-      hint.textContent = 'Couldn’t start VR. Check headset permissions and retry.'
-      await session?.end().catch(() => {})
+  reset = () => { this.origin=undefined; this.motion.reset() }
+
+  sample(context: WebXRContext,dt:number) {
+    const pose=context.currentFrame.getViewerPose(context.xrLocalSpace)
+    if(!pose || pose.emulatedPosition || context.xrSession?.visibilityState!=='visible') {
+      this.motion.reset()
+      return null
     }
+    const m=pose.transform.matrix
+    if(!this.origin) {
+      const yaw=Math.atan2(m[8],m[10])
+      this.origin=mat4.fromYRotation(mat4.create(),-yaw)
+      mat4.translate(this.origin,this.origin,[-m[12],-m[13],-m[14]])
+    }
+    const p=vec3.transformMat4(vec3.create(),[m[12],m[13],m[14]],this.origin)
+    return {lean:p[0], lift:Math.abs(m[9])>.25 ? -m[9] : 0, stroke:this.motion.sample(p[2],dt)}
+  }
+
+  override update(context:WebXRContext,input:WebXRInputManager) {
+    super.update(context,input)
+    if(!this.origin) return false
+    for(let i=0;i<this.cameras.length;i++) {
+      const camera=this.cameras[i], m=camera.worldMatrix
+      mat4.mul(m,this.origin,context.views[i].transform.matrix)
+      m[12]*=this.worldScale; m[13]*=this.worldScale; m[14]*=this.worldScale
+      mat4.mul(m,this.boat,m)
+      camera.worldMatrixUpdated()
+    }
+    return true
   }
 }

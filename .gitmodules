@@ -1,0 +1,3 @@
+[submodule "vendor/noclip.website"]
+	path = vendor/noclip.website
+	url = https://github.com/magcius/noclip.website.git

@@ -1,0 +1,239 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillwater · Route survey</title>
+<style>
+body{margin:0;background:#091523;color:#def;font:14px system-ui}
+main{width:min(98vw,1120px);margin:auto}header{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+canvas{width:100%;display:block;cursor:crosshair}input{accent-color:#ffbe76}#z{flex:1}output{color:#ffcf8e}
+p{margin:6px 0}button,select,a{background:#203b54;color:white;border:0;padding:7px 12px;border-radius:6px}
+strong{font:italic bold 24px Georgia}label,span{white-space:nowrap}
+#legend{display:flex;gap:14px;flex-wrap:wrap}pre{white-space:pre-wrap}
+</style>
+<main>
+<header><strong>Route survey</strong><span id="version"></span><select id="map" aria-label="Map"></select>
+<label id="compare"><input type="checkbox" id="before"> Before bridge</label>
+<label><input type="checkbox" id="all"> All levels</label><input aria-label="Height" id="z" type="range"><output></output>
+<button id="save">Save PNG</button></header>
+<div id="legend"><span style="color:#ffca69">━ Trail</span><span style="color:#ff83be">━ Float</span>
+<select id="layers" aria-label="Floor layer"><option value="">Layers…</option></select>
+<label><input checked type="checkbox" id="texture"> Textures</label>
+<label><input checked type="checkbox" id="trail"> Trail & names</label><label style="color:#ff917f"><input checked type="checkbox" id="gaps"> Review gaps</label>
+<select id="inspect" aria-label="Jump to a missed passage"><option value="">Inspect a gap…</option></select></div>
+<div id="cameraReview" hidden>
+<label style="color:#92deff"><input id="flags" type="checkbox" checked> Camera clearance</label>
+<label>Side reach (m) <input id="reach" type="number" step="0.05" min="0" max="3" style="width:5em"></label>
+<select id="risk" aria-label="Camera clearance flags"></select>
+<a id="ride" hidden>Ride from here</a>
+</div>
+<canvas width="1280" height="864"></canvas>
+<p id="readout">Hover to see the floor material and elevation. Click to collect a waypoint. +Y points up.</p>
+<pre></pre>
+</main>
+<script type="module">
+import { quakeMesh } from '../src/game/quakeMesh.mjs'
+import { layerAt,layerHeights } from '../src/game/layers.mjs'
+import { meshFile } from './mesh.mjs'
+import { compile } from './plan.mjs'
+import { cameraRisks, inspectionPose, seated } from './clearance.mjs'
+import { gaps } from './gaps.mjs'
+const $=id=>document.getElementById(id)
+const params=new URLSearchParams(location.search)
+if(params.get('gaps')==='0') $('gaps').checked=false
+const map=params.get('map')??'e2m7'
+const meshes=import.meta.glob('../surveys/*.mesh.json',{import:'default'})
+const source=meshes['../surveys/'+map+'.mesh.json']
+const installed=[...new Set([...__LOCAL_BSP__,...Object.keys(meshes).map(p=>p.split('/').pop().slice(0,-10))])]
+for(const id of installed) $('map').add(new Option(id,id,false,id===map))
+$('map').onchange=()=>location.search='?map='+$('map').value
+if(!installed.includes(map)) throw Error('Missing local mesh')
+const data=source?meshFile(await source()):quakeMesh(new DataView(await (await fetch('/data/Quake/id1/maps/'+map+'.bsp')).arrayBuffer()))
+const palette=data.palette??new Uint8Array(await (await fetch('/data/Quake/id1/gfx/palette.lmp')).arrayBuffer())
+const plans=import.meta.glob('../plans/*.json',{import:'default'})
+const current=params.has('clean')?undefined:params.get('draft')===map?(await (await fetch('/scout/'+map+'/draft.json')).json()).plan:await plans['../plans/'+map+'.json']?.()
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+const slider=$('z')
+const [left,bottom,low,right,top,high]=data.bounds
+slider.min=Math.floor(low)
+slider.max=Math.ceil(high)
+slider.value=params.get('z')??0
+$('all').checked=!params.has('z')
+$('compare').hidden=map!=='e2m7'
+$('before').checked=map==='e2m7'&&params.has('before')
+const scale=Math.min(1120/(right-left),760/(top-bottom))
+const X=x=>640+(x-(left+right)/2)*scale
+const Y=y=>432-(y-(bottom+top)/2)*scale
+const step=Math.max(4,Math.ceil(1.25/scale))
+const cells=[]
+for(let x=Math.ceil(left/step)*step;x<=right;x+=step)
+  for(let y=Math.ceil(bottom/step)*step;y<=top;y+=step) {
+    const spans=data.surfaces(x,y).filter(s=>s.ceiling-s.floor>=48)
+    if(spans.length) cells.push([X(x),Y(y),spans])
+  }
+const heights=layerHeights(cells.map(c=>c[2]))
+slider.max=Math.max(high,...heights)
+for(const z of heights) $('layers').add(new Option('Z '+z,z))
+$('layers').onchange=()=>{
+  if(!$('layers').value)return
+  slider.value=$('layers').value
+  slider.oninput()
+}
+let course,regions=[],plan,error,risks=[]
+function reviewCamera(){
+  $('cameraReview').hidden=!course
+  $('ride').hidden=true
+  document.querySelector('pre').textContent=''
+  risks=course?cameraRisks(data,course,{...plan,camera:{...plan.camera,side:$('reach').valueAsNumber}}):[]
+  $('risk').replaceChildren(new Option(risks.length+' camera flags',''))
+  risks.forEach((r,i)=>$('risk').add(new Option('C'+(i+1)+' · '+r.edge+' · '+r.from+'–'+r.to+' m · '+r.side+(r.allowed?' (crossing)':''),String(i))))
+}
+$('reach').onchange=()=>{
+  if(!Number.isFinite($('reach').valueAsNumber)||$('reach').valueAsNumber<0||$('reach').valueAsNumber>3) return
+  reviewCamera()
+  draw()
+}
+$('risk').onchange=()=>{
+  const r=risks[$('risk').value]
+  $('ride').hidden=!r
+  if(r){
+    $('flags').checked=true
+    $('all').checked=false
+    slider.value=Math.round(r.eye[2])
+    $('ride').href='/?'+(params.has('draft')?'draft='+map+'&':'')+'edge='+encodeURIComponent(r.edge)+'&at='+r.at+'#'+course.scene
+    document.querySelector('pre').textContent='Look toward the mesh · node tools/scout.mjs look '+map+' '+inspectionPose(r,true).join(' ')
+  }
+  draw()
+}
+$('flags').onchange=draw
+async function load(){
+  plan=$('before').checked?(await import('../tests/fixtures/e2m7-before-bridge.json')).default:current
+  $("version").textContent=plan?(params.has("draft")?"Draft · ":"")+plan.name:""
+  course=null;error=''
+  try{if(plan) course=compile(plan,data)}catch(e){error=e.message}
+  const side=Number(params.get('side'))
+  $('reach').value=params.has('side') && side>=0 && side<=3?side:plan?.camera?.side??seated.side
+  reviewCamera()
+  regions=course?gaps(data,course):[]
+  $('inspect').length=1
+  regions.forEach((r,i)=>$('inspect').add(new Option('#'+(i+1)+' · '+r.distanceMetres+' m',String(i))))
+  const flag=Number(params.get('flag'))-1
+  if(risks[flag]){
+    $('risk').value=String(flag)
+    $('risk').onchange()
+  }else draw()
+}
+function draw(){
+  const z=Number(slider.value),all=$('all').checked
+  const near=h=>all || Math.abs(z-h)<=56
+  $('layers').value=all?'':String(z)
+  document.querySelector('output').value=all?'All':'Z '+z
+  ctx.fillStyle='#0b1928'
+  ctx.fillRect(0,0,1280,864)
+  const size=step*scale
+  for(const [x,y,spans] of cells) {
+    const layer=layerAt(spans,all?Infinity:z)
+    const pixel=layer&&data.texel(layer)
+    ctx.fillStyle=!layer?'#172938':$('texture').checked && pixel!==undefined?
+      'rgb('+[0,1,2].map(n=>Math.round(15+palette[pixel*3+n]*1.65)).join(',')+')':
+      'hsl(177 31% '+Math.max(22,Math.min(51,38+layer.floor/22))+'%)'
+    ctx.fillRect(x-size/2,y-size/2,size+.5,size+.5)
+  }
+  ctx.font='16px monospace'
+  ctx.fillStyle='#d1e7f0'
+  ctx.strokeStyle='#b7e6ff23'
+  const tick=2**Math.ceil(Math.log2(64/scale))
+  ctx.beginPath()
+  for(let x=Math.ceil(left/tick)*tick;x<=right;x+=tick) {
+    ctx.moveTo(X(x),36);ctx.lineTo(X(x),830);ctx.fillText(x,X(x)-10,26)
+  }
+  for(let y=Math.ceil(bottom/tick)*tick;y<=top;y+=tick) {
+    ctx.moveTo(54,Y(y));ctx.lineTo(1220,Y(y));ctx.fillText(y,4,Y(y)+5)
+  }
+  ctx.stroke()
+  if($('gaps').checked) for(const r of regions) {
+    ctx.fillStyle='#da635eb0'
+    for(const [x,y,h] of r.cells) if(near(h))ctx.fillRect(X(x)-8*scale,Y(y)-8*scale,16*scale+.2,16*scale+.2)
+  }
+  ctx.lineWidth=4;ctx.lineCap='round'
+  if($('trail').checked) for(const [key,path] of Object.entries(course?.paths??{})) {
+    const color=course.float?.includes(key)?'#ff83be':'#ffca69'
+    for(let i=1;i<path.length;i++){
+      const [a,,b]=path[i-1], [x,h,y]=path[i]
+      if(!near(h*32)) continue
+      ctx.strokeStyle=color
+      ctx.beginPath();ctx.moveTo(X(-b*32),Y(-a*32));ctx.lineTo(X(-y*32),Y(-x*32));ctx.stroke()
+    }
+  }
+  if(!course&&plan&&$('trail').checked)for(const [k,via] of Object.entries(plan.edges)){
+    const [a,b]=k.split('>')
+    ctx.strokeStyle='#ff7777';ctx.beginPath()
+    for(const [x,y] of [plan.nodes[a],...via,plan.nodes[b]])ctx.lineTo(X(x),Y(y))
+    ctx.stroke()
+  }
+  if(error){ctx.fillStyle='#ff9988';ctx.fillText(error,28,842,1216)}
+  if($('trail').checked) for(const [name,[x,y,h]] of Object.entries(plan?.nodes??{})) if(near(h)){
+    ctx.fillStyle='white';ctx.fillRect(X(x)-3,Y(y)-3,6,6)
+    ctx.font='bold 15px system-ui'
+    ctx.strokeStyle='#07111e';ctx.strokeText(name,X(x)+8,Y(y)-7)
+    ctx.fillText(name,X(x)+8,Y(y)-7)
+  }
+  if($('gaps').checked)regions.forEach(({from:[x,y,h]},i)=>{
+    if(!near(h))return
+    const active=$('inspect').value===String(i)
+    ctx.fillStyle=active?'#fff':'#fa8877'
+    ctx.beginPath();ctx.arc(X(x),Y(y),active?16:11,0,Math.PI*2);ctx.fill()
+    ctx.fillStyle='#101925';ctx.textAlign='center';ctx.font='bold 14px system-ui'
+    ctx.fillText(String(i+1),X(x),Y(y)+5);ctx.textAlign='left'
+  })
+  if($('flags').checked) risks.forEach(({eye:[x,y,h]},i)=>{
+    if(!near(h)) return
+    const active=$('risk').value===String(i)
+    if(!active && $('risk').value!=='')return
+    ctx.fillStyle=active?'white':'#90deff'
+    ctx.strokeStyle='#081927'
+    ctx.lineWidth=2
+    ctx.beginPath()
+    ctx.arc(X(x),Y(y),active?15:10,0,Math.PI*2)
+    ctx.fill();ctx.stroke()
+    ctx.fillStyle='#081927'
+    ctx.font='bold 12px system-ui';ctx.textAlign='center'
+    ctx.fillText('C'+(i+1),X(x),Y(y)+4)
+    ctx.textAlign='left'
+  })
+}
+function point(e){
+  const r=canvas.getBoundingClientRect()
+  const x=Math.round(((e.clientX-r.left)/r.width*1280-640)/scale+(left+right)/2)
+  const y=Math.round((432-(e.clientY-r.top)/r.height*864)/scale+(bottom+top)/2)
+  const layers=data.surfaces(x,y)
+  $('readout').textContent='['+[x,y]+']   '+layers.map(s=>'Texture #'+s.texture+' · '+s.floor+' to '+s.ceiling).join('   /   ')
+  return [x,y]
+}
+canvas.onpointermove=point
+canvas.onclick=e=>{
+  const [x,y]=point(e)
+  if($('flags').checked){
+    const i=risks.findIndex(({eye:[u,v,h]})=>($('all').checked||Math.abs(h-Number(slider.value))<=56)&&Math.hypot(x-u,y-v)*scale<=11)
+    if(i>=0){$('risk').value=String(i);$('risk').onchange();return}
+  }
+  document.querySelector('pre').textContent+=JSON.stringify([x,y])+', '
+}
+$('inspect').onchange=()=>{
+  const r=regions[$('inspect').value]
+  if(!r)return
+  $('all').checked=false;$('gaps').checked=true;slider.value=r.from[2]
+  document.querySelector('pre').textContent='node tools/scout.mjs look '+map+' '+r.from.join(' ')+' '+r.yaw
+  draw()
+}
+slider.oninput=()=>{$('all').checked=false;draw()}
+$('texture').onchange=$('trail').onchange=$('all').onchange=$('gaps').onchange=draw
+$('before').onchange=load
+$('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=canvas.toDataURL()
+  a.download=map+'-'+slider.value+'.png'
+  a.click()
+}
+await load()
+document.body.dataset.ready='true'
+</script>

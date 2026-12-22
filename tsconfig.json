@@ -1,9 +1,15 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["ES2022", "ES2024.ArrayBuffer", "DOM"],
+    "strictBuiltinIteratorReturn": false,
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
+    "strictPropertyInitialization": false,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "paths": { "noclip-rust-support": ["./rust/pkg/index.d.ts"] },
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["vite/client", "webxr"]

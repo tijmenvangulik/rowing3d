@@ -6,17 +6,54 @@ header {
   background: linear-gradient(#132d4799, transparent);
 }
 h1 { display: flex; gap: .4em; align-items: center; margin: 0; font: italic bold clamp(20px,3vw,34px) Georgia, serif }
-svg { width: 1.3em }
+h1 svg { width: 1.3em }
 main {
   position: absolute; inset: auto 0 0; text-align: center;
   background: linear-gradient(transparent, #102942e6); padding: 5vh 0 4vh;
 }
-button {
+#overlay button {
   background: #ffc693; color: #132d47; border: none; border-radius: 2em;
   padding: .8em 2em; min-width: 8em; font: bold 18px system-ui; cursor: pointer; touch-action: manipulation;
 }
-button:hover { background: #fff7e6 }
-button:active { transform: translateY(2px) }
-button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+#overlay button:hover { background: #fff7e6 }
+#overlay button:active { transform: translateY(2px) }
+#overlay button:focus-visible { outline: 3px solid white; outline-offset: 4px }
 p { margin: 1em 0 0; font-size: 14px }
-@media (max-width: 500px) { header { font-size: 13px } button { min-width: 0 } }
+@media (max-width: 500px) { header { font-size: 13px } #overlay button { min-width: 0 } }
+@font-face {font-family: fontello;src:url(/fontello.woff2)}
+body {overflow:hidden}
+#overlay #trails, #overlay #drive, #overlay #studio, #overlay #auto, #overlay #restart, #back {min-width:0;padding:.7em 1.2em;font-size:15px;color:white;background:#102942cc;border:1px solid #ffffff66;border-radius:2em;cursor:pointer}
+#back {position:fixed; top:12px; right:20px;z-index:500}
+#fork:not(:empty) {margin:0 auto 14px;background:#12344cdb;border-radius:10px;width:fit-content;padding:10px 22px;color:#ffdbaf;font-weight:bold;white-space:pre}
+#overlay #trails[aria-pressed=true], #overlay #drive[aria-pressed=true]{background:#236960} @media(max-width:640px){header{flex-wrap:wrap;gap:12px} #overlay #drive,#overlay #studio {font-size:13px}}
+nav { display:flex; gap:6px; flex-wrap:wrap }
+nav select{background:#132d47cf;color:#fff7e6;font:inherit;font-size:14px;max-width:180px;border:1px solid #ffffff55;padding:9px;border-radius:8px;cursor:pointer}
+@media(max-width:1100px){header{flex-wrap:wrap;gap:10px}nav{order:3;width:100%}}
+@media(max-width:470px){nav select{max-width:44vw}#overlay button{min-width:0;padding:.6em}}
+#overlay #map {background:#132d47df;color:white;border:1px solid #ffffff55;border-radius:12px;font-size:15px;padding:.7em 1em}
+#picker {width:min(780px,90vw);padding:22px;border:1px solid #658294;background:#102437;color:#fff7e6;border-radius:20px;box-sizing:border-box}
+#picker::backdrop {background:#04121fd9}
+#picker .bar,.columns,.preview {display:flex;gap:18px}
+.bar {align-items:center;justify-content:space-between;margin-bottom:16px}
+#picker h2,#picker h3 {margin:0;font:italic bold 28px Georgia}
+#picker h3 {font-size:22px}
+#picker section {min-width:0;flex:2}
+#picker .detail {flex:3;display:flex;flex-direction:column;gap:12px}
+#picker :is(input,button,select) {box-sizing:border-box;width:100%;padding:10px;border-radius:9px;border:1px solid #48657b;background:#17324a;color:inherit;font:inherit}
+#picker button {cursor:pointer}
+#picker #close {padding:0;width:36px;font-size:25px}
+#entries {overflow:auto;height:min(52vh,410px);margin-top:8px}
+#entries button {font-size:14px;text-align:left;background:none;border:0}
+#entries .routed::before {content:'↻ ';color:#7ee5d0}
+#entries button:hover,#entries button[aria-pressed=true]{background:#26546a}
+#picker #launch {background:#ffc693;color:#102437;font-weight:bold;margin-top:auto}
+.preview {flex-direction:column;gap:6px}
+.preview :is(img,canvas) {width:100%;height:min(20vh,160px);object-fit:contain;background:#091b2b;border-radius:10px}
+.preview img {object-fit:cover}
+[hidden]{display:none!important}
+@media(max-width:620px){.columns{flex-direction:column}#entries{height:15vh}.preview{flex-direction:row}.preview :is(img,canvas){min-width:0;height:14vh}#picker{padding:14px}}
+#spoiler summary {cursor:pointer;color:#a3e0dd;font-size:14px;padding:5px 0}
+#chart {width:100%;border-radius:10px;background:#091b2b;cursor:zoom-in;max-height:30vh;object-fit:contain}
+#mini {cursor:zoom-in}
+#mini.expanded,#chart.expanded {position:fixed;inset:5%;width:90%;height:90%;max-height:none;box-shadow:0 0 0 100vmax #071421ed;cursor:zoom-out;z-index:3}
+#radar {position:absolute;left:2vw;bottom:15vh;width:min(24vw,320px);filter:drop-shadow(0 2px 5px #04121f99);pointer-events:none}

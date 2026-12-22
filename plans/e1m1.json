@@ -1,0 +1,43 @@
+{
+  "float": ["Split>Tunnel", "Tunnel>Merge"],
+  "map": "e1m1",
+  "id": "crossing",
+  "name": "Double crossing",
+  "start": "Inlet",
+  "nodes": {
+    "Inlet": [0, 752, -192],
+    "Split": [0, 960, -178],
+    "Tunnel": [128, 1216, -280],
+    "Bridge": [128, 1216, -162],
+    "Merge": [128, 1592, -178],
+    "Landing": [-192, 2000, -162],
+    "Grotto": [0, 560, -196],
+    "Cove": [-144, 560, -196],
+    "Steps": [-400, 2000, -104],
+    "Hall": [-320, 2208, -104]
+  },
+  "edges": {
+    "Inlet>Split": [[0, 800, -192], [0, 864, -184]],
+    "Split>Tunnel": [[-80, 1120, -196], [-32, 1248, -252], [16, 1256, -272]],
+    "Split>Bridge": [[128, 980], [128, 1060]],
+    "Tunnel>Merge": [[244, 1176, -272], [288, 1184, -248], [336, 1296, -192], [264, 1440, -152]],
+    "Bridge>Merge": [[128, 1376]],
+    "Merge>Landing": [[128, 1800, -152], [128, 2000, -144], [-96, 2000, -104]],
+    "Landing>Steps": [[-288, 2000, -104]],
+    "Steps>Hall": [[-432, 2048, -104], [-464, 2208, -104]],
+    "Hall>Landing": [[-224, 2208, -104], [-224, 2000, -104]],
+    "Inlet>Grotto": [[0, 672, -192]],
+    "Grotto>Cove": [[-72, 544, -196]],
+    "Cove>Inlet": [[-144, 688, -192], [0, 704, -192]]
+  },
+  "spawns": [
+    "Inlet",
+    "Landing"
+  ],
+  "junctions": {
+    "Inlet": ["Split", "Grotto", "Cove"],
+    "Split": ["Inlet", "Tunnel", "Bridge"],
+    "Merge": ["Landing", "Bridge", "Tunnel"],
+    "Landing": ["Merge", "Steps", "Hall"]
+  }
+}
