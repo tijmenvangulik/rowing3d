@@ -2,6 +2,8 @@ import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import music from './src/game/music.json'
 
+export const pwaAssets=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png']
+
 const maps='public/data/Quake/id1/maps'
 const installed=existsSync(maps)?readdirSync(maps).filter(f=>/^[a-zA-Z0-9_-]+\.bsp$/.test(f)).map(f=>f.slice(0,-4)):[]
 
@@ -21,7 +23,7 @@ function rideAssets():Plugin {
     },
     buildStart() {
       // Never copy public/data, including local authoring installations.
-      const files=new Set(['icon.svg','fontello.woff2','noclip-LICENSE.txt','share/stillwater-aurora.jpg',...music.map(m=>'music/'+m.file)])
+      const files=new Set(['icon.svg','fontello.woff2','noclip-LICENSE.txt','share/stillwater-aurora.jpg',...pwaAssets,...music.map(m=>'music/'+m.file)])
       for(const file of ['basis_transcoder.wasm','librw.wasm']) files.add(file)
       for(const name of readdirSync('soundtracks').filter(file=>file.endsWith('.json'))) {
         const mix=JSON.parse(readFileSync('soundtracks/'+name,'utf8'))

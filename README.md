@@ -437,6 +437,14 @@ entering VR. The selection is saved with your profile when you adjust it.
 
 Desktop rendering and imported scenes retain the viewer's AA setting.
 
+## Quest PWA prototype
+
+The app now includes an install manifest and Android launcher icons.
+Installed Meta PWAs enter VR after initialization. Normal browser visits keep the Enter VR button.
+Billing stays disabled. Packaging and signing data stay outside Git.
+See [the PWA prototype guide](docs/quest-pwa.md) for the Nix toolchain and package commands.
+Origin verification and hosting changes remain a later step.
+
 ## Quest development
 
 Run `npm run dev` or `npm run quest` on azrael and open

@@ -29,6 +29,7 @@ import { Rowing } from './game/rowing'
 import { Cockpit } from './render/cockpit'
 import { EyeCheck } from './xr/eyeCheck'
 import { Seat } from './xr/session'
+import { startInstalledXR } from './xr/installed'
 import { createRideLayer, supportsRideMSAA } from './xr/layer'
 import { AntialiasingMode } from './noclip/gfx/helpers/RenderGraphHelpers'
 import { Voyage } from './game/course'
@@ -704,5 +705,16 @@ async function boot() {
     requestAnimationFrame(desktop)
   }
   requestAnimationFrame(desktop)
+  await startInstalledXR(
+    'getDigitalGoodsService' in window && typeof window.getDigitalGoodsService==='function',
+    navigator.xr,
+    ()=>xr.start(),
+    error=>{
+      xr.end()
+      hint.textContent='Automatic VR start failed. Select Enter VR to retry. '+String(error)
+      get('vr').hidden=false
+      console.warn('Installed VR startup',error)
+    },
+  )
 }
 boot().catch(error=>{hint.textContent=String(error);console.error(error)})

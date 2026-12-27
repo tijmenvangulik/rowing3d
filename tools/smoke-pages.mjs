@@ -11,7 +11,14 @@ if(captures)mkdirSync(captures,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME??execFileSync('which',['chromium'],{encoding:'utf8'}).trim(),headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']})
 try {
   const page=await browser.newPage({viewport:{width:1440,height:1000}})
-  await page.addInitScript(()=>localStorage.setItem('sound','off'))
+  await page.addInitScript(()=>{
+    localStorage.setItem('sound','off')
+    window.pwaXRRequests=0
+    if(navigator.xr) {
+      const request=navigator.xr.requestSession.bind(navigator.xr)
+      navigator.xr.requestSession=(...args)=>{window.pwaXRRequests++;return request(...args)}
+    }
+  })
   const errors=[],badResponses=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('response',response=>{if(response.status()>=400)badResponses.push(response.status()+' '+response.url())})
@@ -24,6 +31,7 @@ try {
     await page.getByRole('button',{name:'Row',exact:true}).click()
     await page.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>0)
     assert.doesNotMatch(await page.locator('#hint').innerText(),/Error:/)
+    assert.equal(await page.evaluate(()=>window.pwaXRRequests),0,'Regular browser visits must not enter VR automatically')
     if(captures&&['CoralBay','Monsoon'].includes(scene))await page.screenshot({path:captures+'/'+scene+'.png'})
   }
   await page.getByRole('button',{name:'Cruise',exact:true}).click()

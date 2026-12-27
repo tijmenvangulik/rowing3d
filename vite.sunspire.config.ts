@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig, mergeConfig } from 'vite'
-import base from './vite.config'
+import base, { pwaAssets } from './vite.config'
 import soundtrack from './soundtracks/sunspire.json'
 
 // Use an allowlist. The normal public directory also contains local test maps.
@@ -14,7 +14,7 @@ export default mergeConfig(base,defineConfig({
     },
     buildStart(){
       for(const fileName of [
-        'icon.svg','fontello.woff2','noclip-LICENSE.txt','thumbnails/Sunspire.jpg',
+        'icon.svg','fontello.woff2','noclip-LICENSE.txt','thumbnails/Sunspire.jpg',...pwaAssets,
         'music/'+soundtrack.music,...soundtrack.tracks.map(t=>'sounds/'+t.file),
       ]) this.emitFile({type:'asset',fileName,source:readFileSync('public/'+fileName)})
     },
