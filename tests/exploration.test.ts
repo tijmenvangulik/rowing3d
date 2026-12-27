@@ -25,7 +25,7 @@ test('free travel persists locally and distinguishes stacked positions',()=>{
 })
 test('old quarter metre samples survive migration without revealing other seeds',()=>{
   const storage=memory()
-  const id='Stillwater/Frostwater'
+  const id='Stillwater/Aurora'
   const v={course:{id:'lake'}} as any
   storage.setItem('survey:lake',JSON.stringify(['A>B@12,0,-8']))
   const e=new Exploration(id,v,storage)

@@ -1,4 +1,5 @@
 import type { ReadonlyMat4 } from 'gl-matrix'
+import type { SaveData } from './profiles'
 import type { Voyage } from './course'
 
 // Keep a metre grid of actual camera positions, including off-course travel.
@@ -8,22 +9,34 @@ export class Exploration {
   private seen=new Set<string>()
   private key:string
   private scale:number
-  private storage:Storage
-  constructor(id:string,v:Voyage|undefined,storage:Storage,seed=44) {
+  private legacyKey?:string
+  private storage:SaveData
+  constructor(id:string,v:Voyage|undefined,storage:SaveData,seed=44) {
     this.storage=storage
-    this.scale=v?.course.units??(id.startsWith('Quake/')?32:100)
+    this.scale=v?.course.units??(id.startsWith('Stillwater/')?100:32)
     const suffix=id.startsWith('Stillwater/')?'/'+seed:''
     this.key='footprint:'+(v?.course.id??id)+suffix
+    if(v && (!suffix||seed===44)) this.legacyKey='survey:'+v.course.id
     const saved=storage.getItem(this.key)
     if(saved) {
       for(const point of JSON.parse(saved)) this.add(point)
-    } else if(v && (!suffix||seed===44)) {
+    } else if(this.legacyKey) {
       // Previously recorded track samples were named edge@x,y,z in quarter metres.
-      for(const sample of JSON.parse(storage.getItem('survey:'+v.course.id)??'[]')) {
+      for(const sample of JSON.parse(storage.getItem(this.legacyKey)??'[]')) {
         const point=sample.split('@').pop().split(',').map((s:string)=>Number(s)/4)
         if(point.length===3 && point.every(Number.isFinite)) this.add(point)
       }
     }
+  }
+  clear(v?:Voyage) {
+    this.storage.removeItem(this.key)
+    if(this.legacyKey) this.storage.removeItem(this.legacyKey)
+    if(v) {
+      this.storage.removeItem(v.key)
+      v.visited.clear()
+    }
+    this.seen.clear()
+    this.points.length=0
   }
   private add(point:number[]) {
     const cell=point.map(Math.round).join(',')

@@ -11,8 +11,8 @@ export function quakeMesh(view) {
     const pixels=new Uint8Array(view.buffer,view.byteOffset+start+int(start+24),width*height)
     return (u,v)=>pixels[((Math.floor(v)%height+height)%height)*width+(Math.floor(u)%width+width)%width]
   })
-  function* triangles() {
-    const model=offset(14),first=int(model+56),count=int(model+60)
+  function* triangles(index=0) {
+    const model=offset(14)+index*64,first=int(model+56),count=int(model+60)
     for(let i=first;i<first+count;i++) {
       const face=offset(7)+20*i,info=offset(6)+40*short(face+10)
       const normal=float(offset(1)+20*short(face)+8)*(short(face+2)?-1:1)

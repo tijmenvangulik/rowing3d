@@ -10,27 +10,117 @@
   <canvas></canvas>
   <div id="overlay"><header>
     <h1><svg viewBox="0 0 40 24" width="40" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 8 Q6 3 11 8 T21 8 T31 8 T41 8 M1 16 Q6 11 11 16 T21 16 T31 16 T41 16"/></svg>Stillwater</h1>
-    <nav><button id="map" aria-haspopup="dialog">Maps</button></nav><div><button id="trails" aria-pressed="true" title="Toggle trails (T)">Trails</button> <button id="drive" aria-pressed="false">Free drive</button> <button id="studio">Studio</button>　<span id="distance">0</span> m　<span id="speed">0.0</span> m/s</div>
+    <nav><button id="map" aria-haspopup="dialog">Maps</button><button id="open-stats" aria-haspopup="dialog">Stats</button><button id="settings" aria-haspopup="dialog">Settings</button><button id="debug">Debug</button></nav><div><button id="sound" hidden title="Toggle sound (M)">Sound on</button> <button id="trails" aria-pressed="true" title="Toggle trails (T)">Trails</button> <button id="drive" aria-pressed="false">Free drive</button> <button id="studio">Studio</button>　<span id="distance">0</span> m　<span id="speed">0.0</span> m/s</div>
   </header>
   <canvas id="radar" width="560" height="360" aria-label="Current position" hidden></canvas>
-  <main><div id="fork"></div>
+  <main><div id="cross" role="status" hidden></div><div id="fork"></div>
     <button id="vr" hidden>Enter VR</button>
     <button id="auto">Cruise</button> <button id="row">Row</button> <button id="restart">Restart</button>
     <p id="hint">Tap Row or press Space for each stroke</p>
   </main></div><button id="back" hidden>Return to lake</button>
+  <dialog id="stats" aria-labelledby="stats-title">
+    <form method="dialog"><h2 id="stats-title">Ride history</h2><button>Done</button></form>
+    <p id="stats-rider"></p>
+    <div class="filters">
+      <select id="stats-map" aria-label="Map"></select>
+      <select id="stats-period" aria-label="Period">
+        <option value="0">All time</option><option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option><option value="365">Last 365 days</option>
+      </select>
+    </div>
+    <dl id="stats-summary"></dl>
+    <p id="stats-warning" role="alert"></p>
+    <div class="rides"><table>
+      <thead><tr><th>Ride</th><th>Distance</th><th>Moving</th><th>Strokes</th></tr></thead>
+      <tbody id="stats-rows"></tbody>
+    </table></div>
+    <p id="stats-empty">No rides here yet. Take a stroke to start tracking.</p>
+    <p>Saved in this browser. Cruise is excluded. Moving time counts travel at 0.1 m/s or faster.</p>
+    <button id="stats-export">Download full history</button>
+  </dialog>
+  <dialog id="tuning" aria-labelledby="sim-title">
+    <form method="dialog">
+      <div class="bar"><h2 id="sim-title">Rowing settings</h2><button type="button" id="open-profiles" aria-haspopup="dialog">Profiles</button><button>Done</button></div>
+      <div class="ride-controls">
+        <div><div id="strength"></div><p id="prediction"></p></div>
+        <div><div id="terrain-control"></div><p>Shorter glides uphill, longer coasts downhill.</p></div>
+      </div>
+      <div id="music-control"></div>
+      <p id="music-credit" hidden><a id="music-title" target="_blank" rel="noopener"></a> by
+        <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod (Incompetech)</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+        · Level adjusted and looped</p>
+      <div class="tune-columns">
+        <fieldset id="handling"><legend>Boat handling</legend>
+          <p>Distance includes the glide. More drag gives a faster start and a shorter glide time.</p>
+        </fieldset>
+        <fieldset id="tracking"><legend>VR tracking</legend>
+          <p>Reach forward, then pull back to register a stroke. Smoothing filters small movements.</p>
+        </fieldset>
+      </div>
+      <footer><div><span id="save-note">Saved on this device.</span> In VR, squeeze a grip to tune.</div>
+        <button id="copy-tuning" type="button">Copy settings</button>
+        <button id="defaults" type="button">Reset defaults</button></footer>
+    </form>
+  </dialog>
+  <dialog id="profiles" aria-labelledby="profiles-title">
+    <form method="dialog" class="bar"><h2 id="profiles-title">Save profiles</h2><button>Done</button></form>
+    <label for="rider">Active profile</label>
+    <select id="rider"></select>
+    <p>Switching profiles restarts the ride. Each profile saves its own settings and map progress on this device.</p>
+    <label for="rider-name">Profile name</label>
+    <input id="rider-name" maxlength="32" placeholder="Enter a name" autocomplete="off">
+    <div class="actions">
+      <button id="new-profile">Create profile</button>
+      <button id="rename-profile">Rename</button>
+      <button id="delete-profile">Delete</button>
+    </div>
+    <p>New profiles copy your current rowing settings and start with unexplored maps.</p>
+    <div class="actions save-files">
+      <button id="export-save">Export save</button>
+      <button id="import-save">Import save</button>
+      <input id="save-file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p>Export the active profile, including ride history and test map access. Import creates a new profile.</p>
+    <div class="actions current-map"><strong id="profile-map"></strong><button id="clear-current">Clear progress</button></div>
+    <p id="profile-status" role="status"></p>
+  </dialog>
   <dialog id="picker" aria-labelledby="picker-title">
-    <div class="bar"><h2 id="picker-title">Choose a map</h2><button id="close" aria-label="Close">×</button></div>
+    <div class="bar">
+      <button id="back-sets" hidden>← Sets</button>
+      <h2 id="picker-title">Choose a map</h2>
+      <input id="search" type="search" placeholder="Find a map" aria-label="Find a map">
+      <button id="close" aria-label="Close">×</button>
+    </div>
     <div class="columns">
-      <section><input id="search" type="search" placeholder="Find a map" aria-label="Find a map">
-        <div id="entries"></div></section>
-      <section class="detail">
+      <section class="library" aria-label="Routes">
+        <div id="sets" class="cards" hidden></div>
+        <div id="entries" class="cards"></div>
+        <p id="no-matches" hidden>No maps found. Try another name.</p>
+        <div class="keys"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> Browse</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span></div>
+      </section>
+      <section id="set-info" class="detail" aria-labelledby="set-title" hidden>
+        <h3 id="set-title"></h3>
+        <p id="set-count"></p>
+        <div id="set-list"></div>
+        <button id="open-set">Browse maps</button>
+      </section>
+      <section id="map-info" class="detail" aria-labelledby="title">
         <h3 id="title"></h3>
-        <div class="preview"><img id="thumbnail" alt=""><canvas id="mini" width="1120" height="720" title="Click to enlarge" aria-label="Route and spawn point"></canvas></div>
-        <details id="spoiler"><summary>Reveal full map · spoilers</summary>
-          <div id="mapStatus"></div><canvas id="chart" width="1120" height="720" title="Click to enlarge"></canvas>
-        </details>
-        <label for="spawn">Spawn location</label><select id="spawn"></select>
+        <p id="flavour" hidden></p>
+        <div class="preview">
+          <canvas id="mini" width="1120" height="720" title="Click to enlarge" aria-label="Route and spawn point"></canvas>
+          <canvas id="chart" width="1120" height="720" title="Click to enlarge" aria-label="Full map" hidden></canvas>
+        </div>
+        <details id="spoiler"><summary>Reveal full map · spoilers</summary></details>
+        <div id="mapStatus" role="status"></div>
+        <div id="connections" hidden></div>
+        <label for="spawn">Spawn location <span id="unlock-count"></span></label>
+        <select id="spawn"></select>
+        <label for="direction" id="direction-label" hidden>Head towards</label>
+        <select id="direction" hidden></select>
         <button id="launch">Start rowing</button>
+        <button id="clear-selected">Clear progress</button>
       </section>
     </div>
   </dialog>

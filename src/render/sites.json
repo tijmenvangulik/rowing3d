@@ -1,0 +1,38 @@
+{
+  "coral": {
+    "Shipyard": ["crane", -354, -135, 0],
+    "Foundry": ["furnace", -221, -165, 1.6],
+    "Radio": ["radio", -191, 157, 1.6]
+  },
+  "sunspire": {
+    "Ferry": ["ferry", 72, 333, 0],
+    "Pier": ["pier", -9, 286, 0]
+  },
+  "aurora": {
+    "Ferry": ["ferry", -44, 184, 0],
+    "Beacon": ["light", 239, 239, 1],
+    "Wharf": ["pier", 118, 160, 2]
+  },
+  "copper": {
+    "Mine": ["mine", -293, 134, 0],
+    "Kiln": ["furnace", -106, -3, 1]
+  },
+  "lanterns": {
+    "Gate": ["gate", -124, 62, 2],
+    "Bell": ["bell", 54, -54, 2],
+    "Pavilion": ["pavilion", 203, -107, 1]
+  },
+  "crownmere": {
+    "Jetty": ["pier", 190, 176, 0],
+    "Chapel": ["chapel", -215, 133, 2]
+  },
+  "meridian": {
+    "Launch": ["rocket", -311, 229, 0],
+    "Dish": ["dish", -352, -114, 0],
+    "Turbine": ["turbine", 320, 141, 0]
+  },
+  "monsoon": {
+    "Shrine": ["pavilion", 265, 66, 2],
+    "Buoy": ["buoy", 183, 247, 0]
+  }
+}

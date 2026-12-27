@@ -1,3 +1,4 @@
+import { survey } from './survey.mjs'
 import { quakeMesh } from './quakeMesh.mjs'
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
 export function hull(view) {
@@ -67,7 +68,31 @@ export function hull(view) {
   const texel=hit=>(mesh??=quakeMesh(view)).texel(hit)
   const bounds=Array.from({length:6},(_,i)=>b.readFloatLE(offset(14)+4*i))
   const starts=spawns.map(e=>[...e.origin.trim().split(/\s+/).map(Number),Number(e.angle)||0])
-  return {clear,line,column,surfaces,visible,texel,starts,bounds,spawns:spawns.map(e=>e.origin.trim().split(/\s+/).map(Number)),
+  // The viewer draws movable brush models in their resting positions.
+  // The world hull has no such faces, so check them separately.
+  function blockers(paths) {
+    mesh??=quakeMesh(view)
+    const tracks=Object.values(paths).map(path=>path.map(([x,y,z])=>[-z*32,-x*32,y*32]))
+    const blocked=[]
+    // Check the width of the seat as well as the centre. Double doors
+    // need both leaves open even if the line clips just one of them.
+    function crosses(brush,a,b){
+      const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
+      const side=(p,d)=>[p[0]-d*Math.sin(angle),p[1]+d*Math.cos(angle),p[2]]
+      const above=p=>[p[0],p[1],p[2]+10]
+      return !brush.line(a,b)||!brush.line(above(a),above(b))||
+        [-12,12].some(d=>!brush.line(side(a,d),side(b,d)))
+    }
+    for(const {classname,model} of entities){
+      if(!/^func_(door|plat|train)$/.test(classname)||!/^\*\d+$/.test(model)) continue
+      const index=Number(model.slice(1))
+      if(!index || index*64>=b.readInt32LE(8+14*8)) continue
+      const brush=survey(mesh.triangles(index))
+      if(tracks.some(path=>path.some((point,i)=>i>0&&crosses(brush,path[i-1],point)))) blocked.push(index)
+    }
+    return blocked
+  }
+  return {blockers,clear,line,column,surfaces,visible,texel,starts,bounds,spawns:spawns.map(e=>e.origin.trim().split(/\s+/).map(Number)),
     landmarks:entities.filter(e=>e.origin&&/^(weapon_|item_|info_|path_)/.test(e.classname))
        .map(e=>[e.classname,e.origin])}
 }

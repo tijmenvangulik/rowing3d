@@ -1,4 +1,5 @@
 export type Hull = {
+  blockers(paths:Record<string,number[][]>):number[]
   clear(p:number[]):boolean
   visible(a:number[],b:number[]):boolean
   line(a:number[],b:number[]):boolean
