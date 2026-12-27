@@ -12,7 +12,14 @@ function rideAssets():Plugin {
     apply:(_,env)=>env.command==='build' && env.mode!=='sunspire',
     config(_,env) {
       originals=env.mode==='originals'
-      return {publicDir:false,build:{outDir:originals?'dist-originals':'dist'}}
+      return {publicDir:false,build:{
+        outDir:originals?'dist-originals':'dist',
+        rollupOptions:{input:[
+          'index.html','blog/index.html','docs/maps.html','docs/vistas/index.html',
+          ...readdirSync('docs/devlog',{recursive:true})
+            .filter(file=>file.endsWith('index.html')).map(file=>'docs/devlog/'+file),
+        ]},
+      }}
     },
     buildStart() {
       // Never copy public/data, including local authoring installations.
@@ -26,6 +33,10 @@ function rideAssets():Plugin {
         for(const track of mix.tracks) files.add('sounds/'+track.file)
       }
       for(const fileName of files) this.emitFile({type:'asset',fileName,source:readFileSync('public/'+fileName)})
+      for(const name of ['sunspire','coral','aurora']) {
+        const fileName='docs/'+name+'.svg'
+        this.emitFile({type:'asset',fileName,source:readFileSync(fileName)})
+      }
     },
     generateBundle(_,bundle) {
       if(!originals) return
@@ -38,6 +49,7 @@ function rideAssets():Plugin {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins:[rideAssets(),{
     name:'original-viewer',
     apply:(_,env)=>env.mode==='originals'||env.mode==='sunspire',

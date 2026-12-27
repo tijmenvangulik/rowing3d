@@ -1,3 +1,5 @@
+import { sitePath } from '../paths.ts'
+
 export type Track = {
   file:string
   gain:number
@@ -106,7 +108,7 @@ export class Sound {
 
   private resumeMusic() {
     if(this.muted || !this.file || !this.percent || !this.music?.paused) return
-    if(!this.music.hasAttribute('src')) this.music.src='/music/'+this.file
+    if(!this.music.hasAttribute('src')) this.music.src=sitePath('music/'+this.file)
     void this.music.play().catch(error=>{
       if(error.name!=='AbortError') console.warn('Music playback',error)
     })
@@ -129,7 +131,7 @@ export class Sound {
   }
 
   private async load(context:AudioContext,track:Track) {
-    const response=await fetch('/sounds/'+track.file)
+    const response=await fetch(sitePath('sounds/'+track.file))
     if(!response.ok) throw Error(response.statusText)
     const buffer=await context.decodeAudioData(await response.arrayBuffer())
     if(this.events.signal.aborted) return

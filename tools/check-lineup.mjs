@@ -11,7 +11,7 @@ assert.equal(existsSync(outDir+'/data'),false)
 if(originals) assert.equal(readdirSync(outDir+'/thumbnails').length,8)
 let remote=false
 const requests=[]
-const server=await preview({configFile:false,build:{outDir},preview:{host:'127.0.0.1',port:0}})
+const server=await preview({configFile:false,base:process.env.VITE_BASE_PATH??'/',build:{outDir},preview:{host:'127.0.0.1',port:0}})
 let browser
 try {
   const origin=server.resolvedUrls.local[0]
@@ -21,6 +21,7 @@ try {
   })
   const page=await browser.newPage({viewport:{width:720,height:440}})
   const errors=[]
+  await page.addInitScript(()=>localStorage.setItem('sound','off'))
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.url())})
   await page.route('**/*',route=>{

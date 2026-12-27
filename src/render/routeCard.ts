@@ -1,3 +1,4 @@
+import { sitePath } from '../paths'
 import type { GameChoice } from '../maps'
 import type { Course } from '../game/course'
 
@@ -8,7 +9,7 @@ const colours:Record<string,string>={
 }
 export function routeCard(course:Course) {
   const map=course.map??course.scene.split('/')[1]
-  const photo=course.portals && !course.map ? undefined : '/thumbnails/'+map+'.jpg'
+  const photo=course.portals && !course.map ? undefined : sitePath('thumbnails/'+map+'.jpg')
   const colour=colours[map]??'#81f0e0'
   const paths=Object.values(course.paths??{})
   let metres=0,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity

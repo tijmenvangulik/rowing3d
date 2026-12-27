@@ -1,0 +1,34 @@
+// Check the originals-only GitHub Pages artifact, without playing audio.
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync,readdirSync,openSync,readSync,closeSync} from 'node:fs'
+import {join} from 'node:path'
+const root=process.env.PAGES_OUT_DIR??'dist-originals'
+const prefix=process.env.VITE_BASE_PATH??'/rowing/'
+const site='https://traverseda.github.io'+prefix
+const html=readFileSync(join(root,'index.html'),'utf8')
+assert.ok(html.includes('href="'+prefix+'blog/"'))
+assert.equal(existsSync(join(root,'data')),false,'Do not publish local test data')
+const maps=['Aurora','Sunspire','CoralBay','Copper','Lanterns','Crownmere','Meridian','Monsoon']
+assert.deepEqual(readdirSync(join(root,'thumbnails')).sort(),maps.map(m=>m+'.jpg').sort())
+for(const path of ['blog/index.html','docs/devlog/monsoon/index.html','docs/vistas/index.html','docs/maps.html','docs/coral.svg','docs/aurora.svg','docs/sunspire.svg','icon.svg','fontello.woff2','noclip-LICENSE.txt'])
+  assert.ok(existsSync(join(root,path)),'Missing published file: '+path)
+assert.ok(readdirSync(join(root,'assets')).some(f=>f.endsWith('.wasm')),'Missing renderer WebAssembly')
+for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'))) {
+  const source=readFileSync(join(root,file),'utf8')
+  assert.ok(!source.includes('%BASE_URL%'),'Unexpanded deployment prefix: '+file)
+  for(const [,ref] of source.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url=new URL(ref,new URL(file,site))
+    if(url.origin!==new URL(site).origin)continue
+    assert.ok(url.pathname.startsWith(prefix),'Link escapes deployment prefix: '+file+' → '+ref)
+    let path=decodeURIComponent(url.pathname.slice(prefix.length))
+    if(path===''||path.endsWith('/'))path+='index.html'
+    assert.ok(existsSync(join(root,path)),'Missing link target: '+file+' → '+ref)
+  }
+}
+// LFS pointers are text, not deployable recordings. Inspect the container header only.
+for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.ogg'))) {
+  const fd=openSync(join(root,file),'r'),header=Buffer.alloc(4)
+  try {readSync(fd,header,0,4,0)}finally{closeSync(fd)}
+  assert.equal(header.toString(),'OggS','Unresolved or invalid audio file: '+file)
+}
+console.log('Pages artifact checks pass: eight original rides, devlog links and images, deployment prefix, and local audio containers')

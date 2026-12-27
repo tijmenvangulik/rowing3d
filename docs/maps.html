@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="%BASE_URL%icon.svg">
 <title>Eight routes · Stillwater</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1e2b;color:#fff8ea;font:16px/1.45 system-ui,sans-serif}
@@ -25,6 +25,7 @@ footer{padding:.8rem 1.2rem 1.1rem;display:flex;justify-content:space-between;co
 <p>All eight courses at the same scale. The white dot marks the start. Select a map to row it.</p></header>
 </main>
 <script type="module">
+import {sitePath} from '../src/paths.ts'
 import {aurora} from '../src/game/aurora.ts'
 import {placeName} from '../src/game/placeNames.ts'
 import {sunspire} from '../src/game/sunspire.ts'
@@ -43,7 +44,7 @@ const charts=[
 for(const [course,color] of charts){
   const link=document.createElement('a')
   link.style.setProperty('--color',color)
-  link.href='/?spawn='+encodeURIComponent(course.start)+'#'+course.scene
+  link.href=sitePath('')+'?spawn='+encodeURIComponent(course.start)+'#'+course.scene
   const [x,n]=course.nodes[course.start]
   let length=0,d=''
   for(const path of Object.values(course.paths)){
@@ -52,7 +53,7 @@ for(const [course,color] of charts){
       if(i%2===0||i===path.length-1)d+=(i?'L':'M')+Math.round(path[i][0])+' '+Math.round(path[i][2])
     }
   }
-  link.innerHTML=`<img src="/thumbnails/${course.scene.split('/')[1]}.jpg" alt="">
+  link.innerHTML=`<img src="${sitePath('thumbnails/'+course.scene.split('/')[1]+'.jpg')}" alt="">
     <section><h2>${course.name}</h2><p>${course.flavour}</p></section>
     <svg viewBox="-390 -390 780 780" role="img" aria-label="Route network for ${course.name}">
       <path d="${d}" stroke="${color}" fill="none" stroke-width="6" stroke-linejoin="round"/>

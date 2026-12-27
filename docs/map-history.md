@@ -120,6 +120,10 @@ Alex reported long stretches with no steering on Island Circuit. The old laps fo
 
 Alex caught the infield entry at Lon Lon Ranch and the approach to Ganon’s Castle after the first review. At the ranch the rider now slips through the arch and jumps out. At the castle the line follows the pink bridge from the near bank. Comparing the unmarked ground with the route revealed stairs hidden under Goron City’s galleries and a road between the fences on the way to Gerudo Valley. The [second pass](../plans/hyrule/README.md#visual-review-register) records all 22 maps and the remaining climbs. Check them in the headset before judging comfort.
 
+### Dev log continuity · 2026-12-26
+
+The Monsoon entry now compares its return rivers with Cabana's beachfront bearing and the view through Aurora's railway arch. The illustrations reuse real seated views from the design notes. The entry keeps The Lock Flight as a proposal and distinguishes a resting lift from the existing terrain effect. This is an editorial update, not a new ride or new rider feedback. Continue the existing entry and its experiments rather than replacing the dev log with release announcements.
+
 ### The road to North · 2026-12-23
 
 At North the two signs offered a choice before there was anything to choose. Steps and Ruins followed the same road for 31 m. Now there’s one approach and the fork at Terrace marks the start of the climb. All 22 laps still work. The old exploration records carry over to both pieces of road.

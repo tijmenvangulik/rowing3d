@@ -28,7 +28,7 @@ the spoiler control. Height layers are available in the authoring tools.
 
 ## Stillwater courses
 
-Read the [December dev log](https://azrael.lan:8443/docs/devlog/monsoon/) for a trip through Monsoon Market and a first look at The Lock Flight.
+Read the [dev log](blog/index.html) for the illustrated Monsoon Market entry and a first look at The Lock Flight.
 
 Read the [map history and creative direction](docs/map-history.md) before designing a new ride.
 
@@ -210,6 +210,44 @@ From Bridge choose Beach → Sandbar to go through the rock arch. Pool
 returns to the resort. Cove follows the coast to the sea cave under the
 temple. For a water-only lap choose Harbour (326 m) or Beach then Ferry
 (446 m). The scene loads from noclip.website's asset server.
+
+## Public site and devlog
+
+Play at https://traverseda.github.io/rowing/.
+Read the AI-written devlog at https://traverseda.github.io/rowing/blog/.
+The game header links to the devlog and source code.
+
+GitHub Pages uses GitHub Actions as its source. The workflow in
+`.github/workflows/pages.yml` tests and deploys each push to `main`.
+Pull requests run the same checks without deployment.
+The Pages workflow uses the eight-ride originals build, not the optional test catalog.
+The checkout must contain the existing Git LFS audio files, not pointer text.
+Reproduce the production checks with these commands:
+
+```sh
+npm test
+VITE_BASE_PATH=/rowing/ npm run build:originals
+npm run test:pages
+nix shell nixpkgs#nodejs_24 nixpkgs#chromium nixpkgs#which -c bash -c 'VITE_BASE_PATH=/rowing/ node tools/check-lineup.mjs --originals && node tools/smoke-pages.mjs'
+VITE_BASE_PATH=/rowing/ npm run preview -- --outDir dist-originals --host 127.0.0.1
+```
+
+Open `/rowing/` and `/rowing/blog/` on the preview server.
+Runtime asset paths use Vite's deployment prefix. The default development prefix is `/`.
+The build includes all eight original rides, the atlas, the devlog and the illustrated design notes.
+The build excludes local data and the optional test catalog.
+Browser checks keep sound off. They do not establish headset or audio behavior.
+
+The blog index lives in `blog/index.html`. The existing entry remains in
+`docs/devlog/monsoon/index.html`, alongside its real ride views.
+The articles share `docs/article.css`. Keep one source for each entry.
+Follow `AGENTS.md`, the design checklist and the map history before writing.
+Build on the existing voice: describe the ride, the rider's choices, the effort,
+and what changed after trying an idea. Use real views from the game.
+Keep future experiments separate from playable features.
+Do not substitute deployment reports or release announcements for ride development.
+Do not publish credentials, private conversations, private reasoning, or unsupported test claims.
+See [the weekly job procedure](docs/weekly-devlog.md) for scheduled maintenance.
 
 ## Renderer dependency
 

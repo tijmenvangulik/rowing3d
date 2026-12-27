@@ -1,3 +1,4 @@
+import { sitePath } from './paths'
 import { placeName } from './game/placeNames'
 import { RideLog } from './game/stats'
 import { statsMenu } from './statsMenu'
@@ -141,7 +142,7 @@ async function boot() {
   let course=courseFor(db.getSceneDescId(desc))
   const draftMap=params.get('draft')
   if(import.meta.env.DEV && draftMap && /^[a-z0-9_-]+$/i.test(draftMap)) {
-    const draft=await (await fetch('/scout/'+draftMap+'/draft.json')).json()
+    const draft=await (await fetch(sitePath('scout/'+draftMap+'/draft.json'))).json()
     if(draft.course.scene!==db.getSceneDescId(desc)) throw Error('Mismatched draft')
     course={...draft.course,id:'draft-'+draft.course.id}
   }
