@@ -21,7 +21,10 @@ Write about the ride, visible choices, effort, experiments and recorded rider fe
 Use real views from the playable original rides.
 Distinguish playable features from proposals. The Lock Flight remains a proposal.
 Do not write deployment reports, release announcements or invented progress.
-If no substantive development warrants an update, record the outcome privately instead of writing filler.
+Publish a weekly release only when substantive content warrants an update.
+A release here means a checked push to `main` and a GitHub Pages deployment, not a version tag or announcement.
+If no substantive development warrants an update, leave tracked files unchanged and record the outcome privately.
+The runner skips the commit, push and deployment checks when the AI turn leaves no changes.
 Do not publish quota information, logs, credentials, private conversations or private reasoning in the devlog.
 
 ## Procedure
