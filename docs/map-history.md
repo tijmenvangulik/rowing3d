@@ -1,6 +1,8 @@
 # Stillwater map history
 
-Alex wants to come back every week or month and commission a fresh ride. Read this alongside the [live route atlas](http://127.0.0.1:5173/docs/maps.html) and [illustrated notes on views from the boat](vistas/index.html). Keep this file current when a map changes or Alex gives feedback. The intervals are for planning. Alex will ask for each new project.
+Alex authorizes a fresh AI development session every week, starting 2 January 2027. Continue the planned game development: create original courses, develop useful features, improve rides and explore connected regions. Each session chooses a meaningful next increment from this history and the current code. A new manual commission is not required. Release worthwhile completed work after validation, then document the actual development in the illustrated devlog. Do not substitute an editorial update for implementation.
+
+Read this alongside the [live route atlas](http://127.0.0.1:5173/docs/maps.html) and [illustrated notes on views from the boat](vistas/index.html). Keep this file current when a map changes or Alex gives feedback. See the [weekly development procedure](weekly-devlog.md) for scheduling, scope and release gates.
 
 ## December 2026 · Hyrule test routes
 

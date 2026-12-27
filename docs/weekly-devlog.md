@@ -1,7 +1,8 @@
-# Weekly AI devlog job
+# Weekly Stillwater development
 
-The Metatron job `rowing-weekly-devlog` maintains Stillwater's illustrated devlog.
-The job uses `openai-codex/gpt-6.2-astra`, not the interactive default model.
+The Metatron job `rowing-weekly-development` starts a fresh AI development session each week.
+The job uses `openai-codex/gpt-6.2-astra` with high thinking.
+The job develops the game. The devlog documents the resulting work, not the other way around.
 
 ## Schedule
 
@@ -12,62 +13,85 @@ The calendar uses `Etc/GMT+4` to keep AST fixed through daylight-saving changes.
 The schedule does not inspect or change the provider's actual quota window.
 Check `pi-schedule list` for the current enabled or paused state.
 
-## Editorial direction
+## Continuing development commission
 
-Read `AGENTS.md`, the design checklist, the map history and the illustrated notes before writing.
-Build on `docs/devlog/monsoon/index.html` and its existing experiments.
-The index at `blog/index.html` links to that entry. Keep one source for each article.
-Write about the ride, visible choices, effort, experiments and recorded rider feedback.
-Use real views from the playable original rides.
-Distinguish playable features from proposals. The Lock Flight remains a proposal.
-Do not write deployment reports, release announcements or invented progress.
-Publish a weekly release only when substantive content warrants an update.
-A release here means a checked push to `main` and a GitHub Pages deployment, not a version tag or announcement.
-If no substantive development warrants an update, leave tracked files unchanged and record the outcome privately.
-The runner skips the commit, push and deployment checks when the AI turn leaves no changes.
-Do not publish quota information, logs, credentials, private conversations or private reasoning in the devlog.
+Alex authorizes recurring AI development under `AGENTS.md` and the project's creative direction.
+The session does not wait for another manual commission each week.
+Read the design checklist, map history, atlas, review notes, current code and previous run results.
+Choose and implement a meaningful next increment. New original courses, connected regions,
+new capabilities, ride improvements and fixes are all in scope.
+The existing eight rides are a starting point, not a limit.
 
-## Procedure
+The Lock Flight notebook proposes a working lock, quarry and hillside aqueduct.
+A first useful increment could prove one lock and its view from the seat.
+The session can choose a stronger next increment from current evidence and rider feedback.
+Do not repeat completed work or promise an entire new course every week regardless of quality.
+Preserve existing rides, route IDs, saved profiles and rider progress.
+
+The session may change game source, tests, tools, original course data, review notes,
+original thumbnails and nonmusical effects, the atlas, build integration and documentation.
+The session must not change its instructions, the release workflow, credentials, vendor code,
+private inputs, proprietary game assets or the music recordings.
+Reuse existing local music and credits. Do not fetch or generate music.
+Do not weaken checks to make unfinished work pass.
+Update explicit lineup expectations and add coverage when adding a course.
+
+## Devlog and release
+
+Write the devlog about the implementation performed during the session.
+Build on the existing illustrated design voice and use real ride views.
+Describe the idea, visible choices, effort, revisions and remaining questions.
+Keep proposals, prototypes and playable features distinct.
+A substantial new increment can receive a new dated entry linked from `blog/index.html`.
+Keep stable URLs and one source for each article.
+Do not publish deployment articles, filler, invented progress or invented rider feedback.
+
+Release only when worthwhile development passes validation.
+A release means a checked push to `main` and a GitHub Pages deployment, not a version tag or announcement.
+The runner rejects documentation-only releases. If nothing changed, the runner skips publication.
+If an attempt remains unfinished or fails checks, preserve the work and record the blocker privately.
+The session must not discard unfinished work to leave a misleading clean result.
+Do not publish logs, credentials, private conversations, private reasoning or quota information in the devlog.
+
+## Runner procedure
 
 The job runs in `/synq/metatron/repos/rowing`.
-The job refuses a dirty checkout or a branch other than `main`.
-The job pulls `origin/main` with `--ff-only` before starting the AI turn.
-The job refuses unpublished local commits rather than publishing unrelated work.
-The job updates the pinned renderer and installs locked dependencies.
+The runner refuses a dirty checkout, another branch or unpublished local commits.
+The runner pulls `origin/main` with `--ff-only` before starting the AI turn.
+The runner updates the pinned renderer and installs locked dependencies.
 The checkout must contain the existing Git LFS recordings, not pointer files.
-The job does not fetch music from third-party sites.
 
-The AI turn maintains only `blog/`, `docs/devlog/`, `docs/article.css` and `docs/map-history.md`.
-The runner repeats the full tests, originals-only build, and Pages artifact checks.
-The runner checks the eight-ride lineup, thumbnails, old bookmarks and devlog navigation in Chromium.
-The browser checks keep sound off and do not establish headset or audio behavior.
-The runner commits only allowed devlog changes and pushes `main` without force.
-The runner checks the GitHub Actions result and the public game, blog, entry and atlas responses.
+The AI session implements, tests and documents the increment but does not commit or push.
+The runner checks changed paths and requires implementation changes for a release.
+The runner repeats the full tests, packed overlap scan, originals-only build and Pages artifact checks.
+The runner checks the current original lineup, thumbnails, old bookmarks and devlog navigation in Chromium.
+The session also runs relevant turn, clearance, visibility, profile, terrain, ring and stereo checks.
+Browser release checks keep sound off and do not establish physical headset or audio behavior.
+Record Quest 2 checks separately and leave untested hardware checks open.
+
+The runner commits the implementation and documentation together and pushes `main` without force.
+The runner checks GitHub Actions and the public game, blog, entry and atlas responses.
 Failed checks prevent publication. Failed pushes preserve the local commit.
-A lock prevents overlapping scheduled runs. The lock does not block interactive editors.
-Avoid editing the checkout while the weekly job runs.
+A lock prevents overlapping scheduled runs, but does not block interactive editors.
+Avoid editing the checkout during a run. Unfinished or concurrent work stops the next run for review.
 
 The AI turn has a 3-hour limit. The complete job has a 3-hour 45-minute limit.
-The complete job normally finishes earlier. The limit leaves 15 minutes before reset.
-A timeout or error preserves unfinished work for review.
-The next run refuses unfinished work rather than discarding changes.
+Finish earlier when the increment is complete. Reserve time for checks and the devlog.
+The complete limit leaves 15 minutes before reset.
 
-## Local job files
+## Inspect and manage the job
 
-The runner and prompt live under `/synq/metatron/jobs/rowing-devlog/`.
-The runner saves timestamped logs and browser captures under `/synq/metatron/jobs/rowing-devlog/results/`.
-The deploy key lives outside Git in a private persistent directory.
-The job uses a repository-scoped deploy key and verifies the saved GitHub host key.
-Do not publish the job logs or private key.
-
-Use these commands from Metatron:
+The runner and full development prompt remain under `/synq/metatron/jobs/rowing-devlog/`.
+The directory name is historical; the task is continuous game development.
+Read `prompt.md` to inspect the actual task and `run.sh` to inspect release gates.
+The runner saves logs and captures under `/synq/metatron/jobs/rowing-devlog/results/`.
+The repository-scoped deploy key stays outside Git in a private persistent directory.
 
 ```sh
 pi-schedule list
-pi-schedule pause rowing-weekly-devlog
-pi-schedule resume rowing-weekly-devlog
-pi-schedule run rowing-weekly-devlog
+pi-schedule pause rowing-weekly-development
+pi-schedule resume rowing-weekly-development
+pi-schedule run rowing-weekly-development
 ```
 
-A manual run uses the current date. Check existing entries before adding another update.
-The job does not authorize application development or additional scheduled work.
+A manual run uses the current date. The job does not create additional schedules or delegate work.

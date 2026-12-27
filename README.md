@@ -247,7 +247,8 @@ and what changed after trying an idea. Use real views from the game.
 Keep future experiments separate from playable features.
 Do not substitute deployment reports or release announcements for ride development.
 Do not publish credentials, private conversations, private reasoning, or unsupported test claims.
-See [the weekly job procedure](docs/weekly-devlog.md) for scheduled maintenance.
+The [weekly development job](docs/weekly-devlog.md) builds new original courses, features and improvements.
+The job writes the devlog about that work and releases worthwhile completed increments after validation.
 
 ## Renderer dependency
 
