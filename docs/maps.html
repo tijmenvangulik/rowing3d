@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.svg">
+<title>Eight routes · Stillwater</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1e2b;color:#fff8ea;font:16px/1.45 system-ui,sans-serif}
+main{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));max-width:1480px;margin:auto;padding:3vw}
+header{align-self:center}h1,h2{font-family:Georgia,serif;line-height:1.04;margin:0}
+h1{font-size:clamp(2.8rem,5vw,4.6rem);letter-spacing:-.045em}h2{font-size:1.7rem}
+header p{max-width:30ch;color:#b6cfd5}
+small{display:block;color:#b4e3db;letter-spacing:.15em;text-transform:uppercase;font-weight:600;margin-bottom:.9rem}
+a{color:inherit;text-decoration:none;display:flex;flex-direction:column;background:#142e3d;border-radius:12px;overflow:hidden}
+a:focus-visible,a:hover{outline:2px solid var(--color);outline-offset:4px}
+img{aspect-ratio:820/480;width:100%;object-fit:cover}section{padding:1.2rem 1.2rem 0}
+section p{font-size:.92rem;color:#c7dbdf;margin:.5rem 0}svg{width:100%;max-height:234px;margin-top:auto}
+footer{padding:.8rem 1.2rem 1.1rem;display:flex;justify-content:space-between;color:var(--color);font-weight:600;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<header><small>Stillwater / Route atlas</small><h1>Choose a<br>launch</h1>
+<p>All eight courses at the same scale. The white dot marks the start. Select a map to row it.</p></header>
+</main>
+<script type="module">
+import {aurora} from '../src/game/aurora.ts'
+import {placeName} from '../src/game/placeNames.ts'
+import {sunspire} from '../src/game/sunspire.ts'
+import {coral} from '../src/game/coral.ts'
+import {canyon,garden,crown,meridian,monsoon} from '../src/game/regions.ts'
+const charts=[
+  [aurora,'#81f0e0'],
+  [sunspire,'#ffd88c'],
+  [coral,'#ffa699'],
+  [canyon.course,'#ffad77'],
+  [garden.course,'#ffafce'],
+  [crown.course,'#c0e48e'],
+  [meridian.course,'#95cfff'],
+  [monsoon.course,'#f9bf65']
+]
+for(const [course,color] of charts){
+  const link=document.createElement('a')
+  link.style.setProperty('--color',color)
+  link.href='/?spawn='+encodeURIComponent(course.start)+'#'+course.scene
+  const [x,n]=course.nodes[course.start]
+  let length=0,d=''
+  for(const path of Object.values(course.paths)){
+    for(let i=0;i<path.length;i++){
+      if(i)length+=Math.hypot(...path[i].map((v,j)=>v-path[i-1][j]))
+      if(i%2===0||i===path.length-1)d+=(i?'L':'M')+Math.round(path[i][0])+' '+Math.round(path[i][2])
+    }
+  }
+  link.innerHTML=`<img src="/thumbnails/${course.scene.split('/')[1]}.jpg" alt="">
+    <section><h2>${course.name}</h2><p>${course.flavour}</p></section>
+    <svg viewBox="-390 -390 780 780" role="img" aria-label="Route network for ${course.name}">
+      <path d="${d}" stroke="${color}" fill="none" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="${x}" cy="${-n}" r="16" fill="white" stroke="#142e3d" stroke-width="6"/>
+    </svg><footer><span>${(length/1000).toFixed(2)} km</span><span>${placeName(course,course.start)} →</span></footer>`
+  document.querySelector('main').append(link)
+}
+</script>
+</body></html>
