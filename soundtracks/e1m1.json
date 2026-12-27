@@ -1,0 +1,10 @@
+{
+  "scene": "Quake/e1m1",
+  "music": "black-vortex.ogg",
+  "tracks": [
+    {
+      "file": "cave_deep.ogg",
+      "gain": 0.15
+    }
+  ]
+}

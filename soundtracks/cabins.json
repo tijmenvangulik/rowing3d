@@ -1,0 +1,9 @@
+{
+  "scene": "psychonauts/CAKC",
+  "music": "thinking-music.ogg",
+  "tracks": [
+    { "file": "wind_forest.ogg", "gain": 0.84 },
+    { "file": "forest_birds.ogg", "gain": 0.74, "outside": 0.13, "near": ["Pines", "Tree"], "radius": 26 },
+    { "file": "firecamp_small.ogg", "gain": 0.86, "near": ["Porch"], "radius": 16 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "scene": "Spyro3/104",
+  "music": "darkling.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.68, "outside": 0.14, "near": ["Pass", "Shrine", "Span", "Steps"], "radius": 34 },
+    { "file": "cave_deep.ogg", "gain": 0.18, "outside": 0.06, "near": ["Grotto", "Glow"], "radius": 40 },
+    { "file": "fire_big.ogg", "gain": 0.19, "near": ["Glow"], "radius": 33 },
+    { "file": "vent.ogg", "gain": 0.057, "near": ["Vents"], "radius": 25 }
+  ]
+}

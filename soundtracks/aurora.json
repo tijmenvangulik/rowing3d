@@ -1,0 +1,9 @@
+{
+  "scene":"Stillwater/Aurora",
+  "music":"frost-waltz.ogg",
+  "tracks":[
+    {"file":"sunspire-wind.ogg","gain":0.35,"near":["Glacier","Summit","Needles","Iceberg","Beacon"],"radius":142,"outside":0.08},
+    {"file":"sunspire-drops.ogg","gain":0.5,"near":["Cavern","Narrows"],"radius":76},
+    {"file":"sunspire-oar.ogg","gain":0.48,"event":"stroke"}
+  ]
+}

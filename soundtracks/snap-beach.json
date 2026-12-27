@@ -1,0 +1,9 @@
+{
+  "scene": "snap/10",
+  "music": "carefree.ogg",
+  "tracks": [
+    { "file": "sea.ogg", "gain": 0.28 },
+    { "file": "forest_birds.ogg", "gain": 0.75, "near": ["Palms", "Garden"], "radius": 36 },
+    { "file": "wind_calm.ogg", "gain": 1, "near": ["Bluff", "Cape"], "radius": 48 }
+  ]
+}

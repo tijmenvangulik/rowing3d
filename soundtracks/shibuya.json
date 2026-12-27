@@ -1,0 +1,10 @@
+{
+  "scene": "JetSetRadio/Stage1",
+  "music": "funkorama.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.55 },
+    { "file": "car_drive.ogg", "gain": 0.115, "near": ["Crossing", "South"], "radius": 32 },
+    { "file": "neon.ogg", "gain": 0.09, "near": ["Signs", "Shops"], "radius": 16 },
+    { "file": "forest_birds.ogg", "gain": 0.58, "near": ["Climb", "Slope"], "radius": 34 }
+  ]
+}

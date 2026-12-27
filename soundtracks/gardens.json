@@ -1,0 +1,8 @@
+{
+  "scene": "mkwii/old_garden_ds",
+  "music": "go-cart-loop-mix.ogg",
+  "tracks": [
+    { "file": "forest_birds.ogg", "gain": 1 },
+    { "file": "wind_calm.ogg", "gain": 0.8, "near": ["Lawn", "Terrace", "Court"], "radius": 95 }
+  ]
+}

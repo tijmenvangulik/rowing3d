@@ -1,0 +1,11 @@
+{
+  "scene": "Stillwater/Sunspire",
+  "music": "clear-waters.ogg",
+  "tracks": [
+    {"file":"sunspire-surf.ogg","gain":0.46,"near":["Marina","Breakwater","Palm Key","Sandbar","Beacon","Cove","North Beach","Reef","Lagoon","Atoll","Sails","Pier","Ferry","Estuary"],"radius":125,"height":[0,6],"outside":0.06},
+    {"file":"sunspire-wind.ogg","gain":0.38,"near":["High Pass","Ridge","Observatory","Crags","Summit","East Peak","Meadow"],"radius":100,"height":[24,90],"outside":0.09},
+    {"file":"sunspire-falls.ogg","gain":0.64,"near":["Waterfall"],"radius":72,"height":[0,9]},
+    {"file":"sunspire-drops.ogg","gain":0.46,"near":["Underground River","Crystal Hall","Spring","Fern Cave"],"radius":63,"height":[0,21]},
+    {"file":"sunspire-oar.ogg","gain":0.52,"event":"stroke"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "scene": "pik2/user/Kando/map/forest/arc.szs",
+  "music": "enchanted-journey.ogg",
+  "tracks": [
+    { "file": "wind_forest.ogg", "gain": 0.9 },
+    { "file": "forest_birds.ogg", "gain": 0.85, "outside": 0.32, "near": ["Petals", "Hollow", "Grove"], "radius": 55 },
+    { "file": "cicadas.ogg", "gain": 0.065, "near": ["Knoll", "Bank", "Glen"], "radius": 48 }
+  ]
+}

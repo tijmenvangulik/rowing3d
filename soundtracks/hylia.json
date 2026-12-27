@@ -1,0 +1,8 @@
+{
+  "scene": "oot3d/spot06",
+  "music": "clear-waters.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.85 },
+    { "file": "forest_birds.ogg", "gain": 0.85, "near": ["Island", "Reeds"], "radius": 42 }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "scene":"Stillwater/CoralBay",
+  "music":"miami-nights-extended-theme.ogg",
+  "tracks":[
+    {"file":"sunspire-surf.ogg","gain":0.42,"near":["Cabana","Dunes","Surfside","Boardwalk","Beach","Ocean","Cape","Point","Reef","Keys","Customs","Docks","Mangroves"],"radius":126,"outside":0.04},
+    {"file":"sunspire-oar.ogg","gain":0.48,"event":"stroke"}
+  ]
+}

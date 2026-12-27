@@ -1,0 +1,25 @@
+{
+  "scene": "Stillwater/Crownmere",
+  "music": "angevin.ogg",
+  "tracks": [
+    {
+      "file": "wind_forest.ogg",
+      "gain": 0.28
+    },
+    {
+      "file": "forest_birds.ogg",
+      "gain": 0.35,
+      "radius": 88,
+      "near": [
+        "Orchard",
+        "Mill",
+        "Abbey"
+      ]
+    },
+    {
+      "file": "sunspire-oar.ogg",
+      "gain": 0.48,
+      "event": "stroke"
+    }
+  ]
+}

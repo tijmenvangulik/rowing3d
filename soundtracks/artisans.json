@@ -1,0 +1,9 @@
+{
+  "scene": "Spyro1/11",
+  "music": "the-builder.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.9, "outside": 0.5, "near": ["Slope", "Gate"], "radius": 40 },
+    { "file": "forest_birds.ogg", "gain": 0.82, "outside": 0.32, "near": ["Maze", "Hedges", "Pond"], "radius": 35 },
+    { "file": "waterfall_calm.ogg", "gain": 0.09, "near": ["Pavers"], "radius": 26 }
+  ]
+}

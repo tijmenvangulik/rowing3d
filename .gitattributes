@@ -1,0 +1,2 @@
+public/music/*.ogg filter=lfs diff=lfs merge=lfs -text
+public/sounds/*.ogg filter=lfs diff=lfs merge=lfs -text

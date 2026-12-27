@@ -1,0 +1,9 @@
+{
+  "scene": "luigis_mansion/map2",
+  "music": "darkest-child.ogg",
+  "tracks": [
+    { "file": "cave_dark.ogg", "gain": 0.22, "outside": 0.13, "near": ["Foyer", "East", "West", "Hall"], "radius": 16 },
+    { "file": "cave_deep.ogg", "gain": 0.18, "near": ["Stage", "Curtain"], "radius": 19 },
+    { "file": "firecamp_small.ogg", "gain": 0.75, "near": ["Stove"], "radius": 11 }
+  ]
+}

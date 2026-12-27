@@ -1,0 +1,10 @@
+{
+  "scene": "Stillwater/Monsoon",
+  "music": "clear-waters.ogg",
+  "tracks": [
+    {"file": "monsoon-rain.ogg", "gain": 0.74},
+    {"file": "wind_forest.ogg", "gain": 0.24, "radius": 115, "near": ["Roots", "Bamboo", "Mango"]},
+    {"file": "sea.ogg", "gain": 0.34, "radius": 125, "near": ["Reef", "Buoy", "Sampan"]},
+    {"file": "sunspire-oar.ogg", "gain": 0.48, "event": "stroke"}
+  ]
+}

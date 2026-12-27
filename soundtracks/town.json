@@ -1,0 +1,10 @@
+{
+  "scene": "katamari_damacy/lvl3",
+  "music": "fluffing-a-duck.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.56 },
+    { "file": "forest_birds.ogg", "gain": 0.76, "outside": 0.14, "near": ["Park", "Hill"], "radius": 14 },
+    { "file": "car_idle.ogg", "gain": 0.14, "near": ["Market"], "radius": 8 },
+    { "file": "cicadas.ogg", "gain": 0.05, "near": ["Bend"], "radius": 12 }
+  ]
+}

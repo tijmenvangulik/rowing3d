@@ -1,0 +1,10 @@
+{
+  "scene": "GrandTheftAutoViceCity/0",
+  "music": "miami-nights-extended-theme.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.56 },
+    { "file": "sea.ogg", "gain": 0.28, "near": ["Dunes", "Neon", "Palms", "Corner"], "radius": 310 },
+    { "file": "car_idle.ogg", "gain": 0.13, "near": ["Junction", "Shops"], "radius": 42 },
+    { "file": "cicadas.ogg", "gain": 0.05, "near": ["Palms", "Pool"], "radius": 120 }
+  ]
+}

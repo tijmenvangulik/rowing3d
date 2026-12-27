@@ -1,0 +1,12 @@
+{
+  "scene": "WiiSportsResort/WuhuIsland",
+  "music": "beachfront-celebration.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.12, "outside": 0.8, "near": ["Grotto", "Pool Cave"], "radius": 35, "height": [11, 18] },
+    { "file": "sea.ogg", "gain": 0.28, "near": ["Bridge", "Beach", "Harbour", "Sandbar", "Coast", "Cove", "Pier"], "radius": 105 },
+    { "file": "waterfall_strong.ogg", "gain": 0.3, "near": ["Falls", "Spillway"], "radius": 65 },
+    { "file": "stream_calm.ogg", "gain": 0.7, "near": ["Stream", "River"], "radius": 30, "height": [8, 23] },
+    { "file": "cave_drips.ogg", "gain": 0.55, "near": ["Grotto", "Pool Cave"], "radius": 35, "height": [11, 18] },
+    { "file": "forest_birds.ogg", "gain": 0.85, "near": ["Meadow", "Lake", "River"], "radius": 95 }
+  ]
+}

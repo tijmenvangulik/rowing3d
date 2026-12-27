@@ -1,0 +1,10 @@
+{
+  "scene": "DiddyKongRacing/0",
+  "music": "jaunty-gumption.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.9, "outside": 0.5, "near": ["Ice", "Snow", "Falls"], "radius": 46 },
+    { "file": "forest_birds.ogg", "gain": 0.78, "near": ["Bend", "Fork", "Beach"], "radius": 42 },
+    { "file": "waterfall_calm.ogg", "gain": 0.13, "near": ["Creek", "Falls"], "radius": 24 },
+    { "file": "sea.ogg", "gain": 0.26, "near": ["Lagoon", "Beach"], "radius": 64, "height": [-7, -3] }
+  ]
+}

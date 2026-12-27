@@ -1,0 +1,9 @@
+{
+  "scene": "kh/tw00_01",
+  "music": "dreamy-flashback.ogg",
+  "tracks": [
+    { "file": "night.ogg", "gain": 0.95 },
+    { "file": "neon.ogg", "gain": 0.085, "near": ["Steps"], "radius": 11 },
+    { "file": "wind_calm.ogg", "gain": 0.56, "near": ["Terrace", "Ledge"], "radius": 15 }
+  ]
+}

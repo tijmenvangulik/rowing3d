@@ -1,0 +1,9 @@
+{
+  "scene": "RagnarokOnline/geffen",
+  "music": "village-consort.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.35, "outside": 0.72, "near": ["Tower", "Square"], "radius": 32 },
+    { "file": "forest_birds.ogg", "gain": 0.77, "outside": 0.16, "near": ["South", "Fountain", "West"], "radius": 38 },
+    { "file": "waterfall_calm.ogg", "gain": 0.11, "near": ["Fountain"], "radius": 17 }
+  ]
+}

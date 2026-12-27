@@ -1,0 +1,25 @@
+{
+  "scene": "Stillwater/Copper",
+  "music": "hidden-past.ogg",
+  "tracks": [
+    {
+      "file": "sunspire-wind.ogg",
+      "gain": 0.28
+    },
+    {
+      "file": "sunspire-drops.ogg",
+      "gain": 0.35,
+      "radius": 88,
+      "near": [
+        "Mine",
+        "Gorge",
+        "Slot"
+      ]
+    },
+    {
+      "file": "sunspire-oar.ogg",
+      "gain": 0.48,
+      "event": "stroke"
+    }
+  ]
+}

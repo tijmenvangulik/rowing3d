@@ -1,0 +1,9 @@
+{
+  "scene": "sms/dolpic6",
+  "music": "easy-lemon.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.65 },
+    { "file": "sea.ogg", "gain": 0.28, "outside": 0.12, "near": ["Harbor", "Dock", "Pier", "Sand", "Beacon", "Bend"], "radius": 72 },
+    { "file": "forest_birds.ogg", "gain": 0.65, "near": ["Park"], "radius": 50 }
+  ]
+}

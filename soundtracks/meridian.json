@@ -1,0 +1,26 @@
+{
+  "scene": "Stillwater/Meridian",
+  "music": "industrial-music-box.ogg",
+  "tracks": [
+    {
+      "file": "sunspire-surf.ogg",
+      "gain": 0.28
+    },
+    {
+      "file": "neon.ogg",
+      "gain": 0.35,
+      "radius": 88,
+      "near": [
+        "Core",
+        "Launch",
+        "Lift",
+        "Gate"
+      ]
+    },
+    {
+      "file": "sunspire-oar.ogg",
+      "gain": 0.48,
+      "event": "stroke"
+    }
+  ]
+}

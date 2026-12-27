@@ -1,0 +1,10 @@
+{
+  "scene": "Pilotwings64/0:0",
+  "music": "wallpaper.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.98, "outside": 0.55, "near": ["Castle", "Ridge", "Fields"], "radius": 130 },
+    { "file": "forest_birds.ogg", "gain": 0.8, "outside": 0.2, "near": ["Bridge", "Junction", "Lake", "Golf"], "radius": 105 },
+    { "file": "waterfall_calm.ogg", "gain": 0.105, "near": ["Ridge"], "radius": 55 },
+    { "file": "car_idle.ogg", "gain": 0.1, "near": ["Fair"], "radius": 38 }
+  ]
+}

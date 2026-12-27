@@ -1,0 +1,25 @@
+{
+  "scene": "Stillwater/Lanterns",
+  "music": "enchanted-journey.ogg",
+  "tracks": [
+    {
+      "file": "night.ogg",
+      "gain": 0.28
+    },
+    {
+      "file": "stream_calm.ogg",
+      "gain": 0.35,
+      "radius": 88,
+      "near": [
+        "Lotus",
+        "Bridge",
+        "Temple"
+      ]
+    },
+    {
+      "file": "sunspire-oar.ogg",
+      "gain": 0.48,
+      "event": "stroke"
+    }
+  ]
+}

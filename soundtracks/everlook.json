@@ -1,0 +1,9 @@
+{
+  "scene": "WorldOfWarcraft/Everlook, Winterspring-782779",
+  "music": "frost-waltz.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.44, "outside": 0.97, "near": ["Square", "Gate", "Camp"], "radius": 60 },
+    { "file": "wind_forest.ogg", "gain": 0.82, "near": ["Pines", "Hill"], "radius": 90 },
+    { "file": "firecamp_small.ogg", "gain": 0.72, "near": ["Camp"], "radius": 23 }
+  ]
+}

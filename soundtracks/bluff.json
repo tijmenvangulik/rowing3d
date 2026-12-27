@@ -1,0 +1,9 @@
+{
+  "scene": "WorldOfWarcraft/Thunder Bluff, Mulgore-782779",
+  "music": "five-armies.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 1, "outside": 0.45, "near": ["East", "Lodge", "Rim", "South", "Summit"], "radius": 130 },
+    { "file": "forest_birds.ogg", "gain": 0.75, "outside": 0.08, "near": ["Pond", "Rise", "Pool"], "radius": 100, "height": [125, 140] },
+    { "file": "cicadas.ogg", "gain": 0.045, "near": ["Pond", "Pool"], "radius": 58, "height": [125, 136] }
+  ]
+}

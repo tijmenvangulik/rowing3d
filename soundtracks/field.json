@@ -1,0 +1,10 @@
+{
+  "scene": "oot3d/spot00",
+  "music": "call-to-adventure.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.8 },
+    { "file": "forest_birds.ogg", "gain": 0.8, "outside": 0.18, "near": ["Trail", "Ranch", "West", "Meadow"], "radius": 58 },
+    { "file": "cicadas.ogg", "gain": 0.055, "near": ["West", "Meadow"], "radius": 62 },
+    { "file": "stream_calm.ogg", "gain": 0.23, "near": ["River"], "radius": 16 }
+  ]
+}

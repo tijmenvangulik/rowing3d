@@ -1,0 +1,10 @@
+{
+  "scene": "Quake/e2m7",
+  "music": "darkling.ogg",
+  "tracks": [
+    {
+      "file": "cave_drips.ogg",
+      "gain": 0.32
+    }
+  ]
+}

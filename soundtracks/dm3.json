@@ -1,0 +1,10 @@
+{
+  "scene": "Quake/dm3",
+  "music": "industrial-music-box.ogg",
+  "tracks": [
+    {
+      "file": "cave_dark.ogg",
+      "gain": 0.16
+    }
+  ]
+}

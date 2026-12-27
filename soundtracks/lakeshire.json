@@ -1,0 +1,9 @@
+{
+  "scene": "WorldOfWarcraft/Lakeshire, Redridge Mountains-775971",
+  "music": "angevin.ogg",
+  "tracks": [
+    { "file": "wind_calm.ogg", "gain": 0.85, "outside": 0.42, "near": ["Road", "Span", "Quay", "Crossroads"], "radius": 95 },
+    { "file": "wind_forest.ogg", "gain": 0.8, "near": ["Orchard", "Wood", "Shore"], "radius": 130 },
+    { "file": "forest_birds.ogg", "gain": 0.8, "outside": 0.12, "near": ["Orchard", "Wood", "Shore", "Camp"], "radius": 110 }
+  ]
+}
