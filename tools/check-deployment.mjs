@@ -21,6 +21,13 @@ for(const [path,text] of [['','Stillwater'],['blog/','Four ways home in the rain
   const url='https://traverseda.github.io/rowing/'+path+'?revision='+sha
   const response=await fetch(url)
   assert.equal(response.status,200,'Public page failed: '+url)
-  assert.ok((await response.text()).includes(text),'Unexpected page: '+url)
+  const html=await response.text()
+  assert.ok(html.includes(text),'Unexpected page: '+url)
+  if(path==='')assert.ok(html.includes('property="og:image" content="https://traverseda.github.io/rowing/share/stillwater-aurora.jpg"'),'Missing static share image metadata')
   console.log('Public page responds: '+url)
 }
+const image=await fetch('https://traverseda.github.io/rowing/share/stillwater-aurora.jpg?revision='+sha)
+assert.equal(image.status,200,'Share image is unavailable')
+assert.match(image.headers.get('content-type')??'',/^image\/jpeg/,'Share image has the wrong content type')
+assert.equal(new DataView(await image.arrayBuffer()).getUint16(0),0xffd8,'Share image is not a JPEG')
+console.log('Public share image responds as image/jpeg')

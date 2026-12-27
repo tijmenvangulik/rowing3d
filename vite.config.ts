@@ -21,7 +21,7 @@ function rideAssets():Plugin {
     },
     buildStart() {
       // Never copy public/data, including local authoring installations.
-      const files=new Set(['icon.svg','fontello.woff2','noclip-LICENSE.txt',...music.map(m=>'music/'+m.file)])
+      const files=new Set(['icon.svg','fontello.woff2','noclip-LICENSE.txt','share/stillwater-aurora.jpg',...music.map(m=>'music/'+m.file)])
       for(const file of ['basis_transcoder.wasm','librw.wasm']) files.add(file)
       for(const name of readdirSync('soundtracks').filter(file=>file.endsWith('.json'))) {
         const mix=JSON.parse(readFileSync('soundtracks/'+name,'utf8'))

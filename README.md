@@ -249,6 +249,20 @@ Do not publish credentials, private conversations, private reasoning, or unsuppo
 The [weekly development job](docs/weekly-devlog.md) builds new original courses, features and improvements.
 The job writes the devlog about that work and releases worthwhile completed increments after validation.
 
+### Link previews
+
+The homepage includes static Open Graph and Twitter card metadata for social previews.
+`public/share/stillwater-aurora.jpg` is a 1200 × 630 pixel share image from Aurora Sound.
+The build publishes the image at a stable absolute HTTPS URL. Crawlers do not need JavaScript.
+Regenerate the branded image from the existing ride screenshot with:
+
+```sh
+nix shell nixpkgs#nodejs_24 nixpkgs#chromium nixpkgs#which -c node tools/social-card.mjs
+```
+
+`npm run test:pages` checks the metadata, published JPEG and image dimensions.
+Social sites cache previews. Existing submissions may retain an older preview after an update.
+
 ## Renderer dependency
 
 Clone with `git clone --recurse-submodules` or initialize the submodule as above.

@@ -7,6 +7,28 @@ const prefix=process.env.VITE_BASE_PATH??'/rowing/'
 const site='https://traverseda.github.io'+prefix
 const html=readFileSync(join(root,'index.html'),'utf8')
 assert.ok(html.includes('href="'+prefix+'blog/"'))
+// Social crawlers read static HTML without executing the game.
+const meta=new Map([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)].map(m=>[m[1],m[2]]))
+const cardURL=site+'share/stillwater-aurora.jpg'
+assert.equal(meta.get('og:image'),cardURL)
+assert.equal(meta.get('twitter:image'),cardURL)
+assert.equal(meta.get('twitter:card'),'summary_large_image')
+assert.equal(meta.get('og:image:type'),'image/jpeg')
+assert.equal(meta.get('og:image:width'),'1200')
+assert.equal(meta.get('og:image:height'),'630')
+for(const key of ['og:title','og:description','og:image:alt','twitter:image:alt'])assert.ok(meta.get(key),'Missing share metadata: '+key)
+const card=readFileSync(join(root,'share/stillwater-aurora.jpg'))
+assert.equal(card.readUInt16BE(0),0xffd8,'Share image must be a JPEG')
+let cardSize
+for(let offset=2;offset+9<card.length;) {
+  assert.equal(card[offset],0xff,'Invalid JPEG marker')
+  const marker=card[offset+1],length=card.readUInt16BE(offset+2)
+  if(marker===0xc0||marker===0xc2){cardSize=[card.readUInt16BE(offset+7),card.readUInt16BE(offset+5)];break}
+  assert.ok(length>=2,'Invalid JPEG marker length')
+  offset+=2+length
+}
+assert.deepEqual(cardSize,[1200,630],'Share image dimensions must match the metadata')
+assert.ok(card.length<1_000_000,'Keep the share image below 1 MB')
 assert.equal(existsSync(join(root,'data')),false,'Do not publish local test data')
 const maps=['Aurora','Sunspire','CoralBay','Copper','Lanterns','Crownmere','Meridian','Monsoon']
 const thumbnails=readdirSync(join(root,'thumbnails'))
