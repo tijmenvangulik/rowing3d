@@ -1,0 +1,131 @@
+import {chromium} from 'playwright-core'
+import {execFileSync} from 'node:child_process'
+import fs from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME??execFileSync('which',['chromium'],{encoding:'utf8'}).trim()})
+const page=await browser.newPage({viewport:{width:1360,height:920}})
+page.setDefaultTimeout(4500)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+try{
+await page.goto(pathToFileURL('scout/route-review/index.html').href+'#spot20/1')
+await page.waitForSelector('#photo')
+await page.waitForTimeout(250)
+await page.click('#editMode')
+const position=async (i,key='Rails>Bend')=>page.evaluate(({i,key})=>{
+ const r=chart.getBoundingClientRect()
+ const t=tracks.get(key)
+ const k=Math.min(r.width/bg.width,r.height/bg.height)
+ return project(t.points[i<0?t.points.length-1:i]).map((v,j)=>[r.x,r.y][j]+[r.width,r.height][j]/2+(v-[bg.width,bg.height][j]/2)*k)
+},{i,key})
+const draft=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stillwater.vectorReview.v1.map.spot20')))
+await page.click('#connect')
+await page.mouse.click(...await position(0))
+await page.mouse.click(...await position(-1,'Bend>Infield'))
+assert.deepEqual((await draft()).connections,['Rails>Infield'])
+await page.click('#undo')
+assert.deepEqual((await draft()).connections,[])
+await page.mouse.click(...await position(22))
+assert(await page.isEnabled('#curve'))
+await page.click('#curve')
+const curved=(await draft()).paths['Rails>Bend']
+const start=curved.findIndex(p=>p.curve)
+assert(start>=0)
+const control=await page.evaluate(([a,b])=>{
+ const r=chart.getBoundingClientRect(),k=Math.min(r.width/bg.width,r.height/bg.height)
+ return project([a.x+b.x,a.y+b.y,a.z+b.z]).map((v,j)=>[r.x,r.y][j]+[r.width,r.height][j]/2+(v-[bg.width,bg.height][j]/2)*k)
+},[curved[start],curved[start].curve[0]])
+await page.mouse.move(...control);await page.mouse.down()
+await page.mouse.move(control[0]-24,control[1]+8,{steps:5});await page.mouse.up()
+assert.notDeepEqual((await draft()).paths['Rails>Bend'][start].curve,curved[start].curve)
+await page.click('#cut')
+assert((await draft()).paths['Rails>Bend'][start].gap)
+await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>window.copiedReview=s}}))
+await page.click('#copy')
+const copy=JSON.parse(await page.evaluate(()=>window.copiedReview))
+assert(copy.rides[0].paths['Rails>Bend'].some(p=>p.deleteToNext))
+await page.click('#undo')
+await page.click('#copy')
+assert(JSON.parse(await page.evaluate(()=>window.copiedReview)).rides[0].paths['Rails>Bend'].some(p=>p.cubicOffsets))
+await page.click('#undo');await page.click('#undo')
+assert.deepEqual(Object.keys((await draft()).paths),[])
+const [x,y]=await position(-1)
+await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+22,y-26,{steps:8});await page.mouse.up()
+const d=await draft()
+assert(Object.keys(d.paths).length>=2)
+const endpoints=Object.values(d.paths).flat().filter(p=>p.node==='Bend')
+assert(endpoints.every(p=>Math.abs(p.x-endpoints[0].x)<.01))
+await page.click('#undo');assert.equal(Object.keys((await draft()).paths).length,0)
+await page.click('#redo')
+await page.click('#insert')
+await page.mouse.click(...await position(9))
+await page.click('#removePoint')
+await page.click('#undo')
+await page.click('#annotate')
+await page.mouse.click(...await position(24))
+await page.fill('#instruction','Use the open gate')
+await page.click('#save')
+await page.click('#in')
+await page.click('#fit')
+await page.reload()
+await page.waitForSelector('#photo')
+await page.click('#editMode')
+assert.equal(await page.locator('#items .row').count(),1)
+const download=page.waitForEvent('download')
+await page.click('#export')
+const path=await (await download).path()
+const ride=JSON.parse(fs.readFileSync(path)).rides[0]
+assert.equal(ride.notes[0].text,'Use the open gate')
+assert(ride.notes[0].originalSection.length>=2)
+assert.deepEqual(ride.connections,[])
+await page.click('#editMode')
+const switchTo=async key=>{
+  await page.evaluate(key=>openRide(key),key)
+  await page.waitForFunction(key=>id===key&&!!data,key)
+}
+await switchTo('gardens')
+assert.equal(await page.textContent('#copy'),'Copy for AI (0)')
+assert.equal(await page.evaluate(()=>map.name),'DS Peach Gardens')
+await page.click('#editMode')
+await page.click('#annotate')
+await page.mouse.click(...await position(24,'Lawn>Roses'))
+await page.fill('#instruction','Garden only')
+await page.click('#save')
+const next=page.waitForEvent('download')
+await page.click('#export')
+const garden=JSON.parse(fs.readFileSync(await (await next).path()))
+assert.deepEqual(garden.rides.map(r=>r.ride),['gardens'])
+await switchTo('spot20')
+assert.equal(await page.textContent('#copy'),'Copy for AI ('+(ride.notes.length+Object.keys(ride.paths).length)+')')
+await page.evaluate(()=>{maps.gardens.revision='updated'})
+await switchTo('gardens')
+assert.equal(await page.textContent('#copy'),'Copy for AI (0)')
+assert.equal(await page.locator('#archive').evaluate(el=>el.hidden),false)
+assert.equal((await draft()).notes[0].text,'Use the open gate')
+const result=await page.evaluate(async()=>{
+  let frames=0,approaches=0
+  for(const key of Object.keys(maps)){
+    openRide(key)
+    for(let i=0;i<500&&!data;i++)await new Promise(r=>setTimeout(r,10))
+    if(!data)throw Error('Missing '+key)
+    await Promise.all([bg.decode(),$('photo').decode()])
+    for(const t of data.trails)for(const p of t.points){
+      const [x,y]=project(p)
+      if(!(x>=0&&y>=0&&x<=bg.width&&y<=bg.height))throw Error(key+' out of bounds')
+    }
+    for(const [k,exits] of Object.entries(map.turns)){
+      for(const path of [k,...exits])if(!tracks.has(path)&&!tracks.has(reverse(path)))throw Error(key+' missing '+path)
+      approaches++
+    }
+    frames+=shots.length
+    select(shots.length-1)
+    await $('photo').decode()
+    $('editMode').click()
+    $('editMode').click()
+  }
+  return {frames,approaches,rides:Object.keys(maps).length}
+})
+assert.deepEqual(errors,[])
+console.log(result)
+}finally{await browser.close()}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillwater · Route review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px 3vw;max-width:1650px;background:#081c28;color:#e9f6f7;font:15px/1.45 system-ui}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #285061;padding-bottom:14px;margin-bottom:16px}
+strong{font:bold italic 25px Georgia;margin-right:10px}select,button{font:inherit;background:#103143;color:inherit;border:1px solid #436675;border-radius:7px;padding:7px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#9feadc}button[aria-pressed=true],#next{color:#081c28;background:#ffcb87;border-color:transparent}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+section{min-width:0}nav{margin-bottom:12px;min-height:42px}#photo,canvas{display:block;width:100%;border-radius:9px;background:#03131b}#photo{aspect-ratio:16/9}canvas{aspect-ratio:1.1;cursor:crosshair;touch-action:manipulation}
+#strip{display:flex;gap:7px;overflow-x:auto;padding:9px 0;scrollbar-color:#407082 transparent}
+#strip button{flex:0 0 108px;padding:3px;font-size:12px}#strip img{width:100%;display:block;aspect-ratio:16/9;border-radius:4px}
+#range{flex:1;min-width:90px;accent-color:#ffcb87}#count{font-variant-numeric:tabular-nums}#report{margin-left:auto}
+small,p,label{color:#aed0da;font-size:14px}p{margin:.6em 0}.gold{color:#ffcb70}.cyan{color:#64eaff}.green{color:#63ff9b}.red{color:#ff7688}
+#junction{margin-top:14px;border-top:1px solid #285061;padding-top:12px}#turns{margin-top:8px}#turns button{color:#85ffb5}
+#gap{color:#ff99a5}#note{max-width:85ch}#error{color:#ffc98a}
+@media(max-width:850px){main{grid-template-columns:1fr}body{padding:12px}#report{margin:0}canvas{max-height:65vh}#strip button{flex-basis:85px}#junction{margin-top:4px}}
+button:disabled{opacity:.42;cursor:default}
+#editor{padding:10px 0}#editor[hidden]{display:none}#editor button{padding:5px 9px}
+textarea{font:inherit;display:block;width:100%;margin:8px 0;color:inherit;background:#102e3e;border:1px solid #6993a5;border-radius:6px;padding:8px}
+#items{max-height:165px;overflow:auto}#items .row{margin:5px 0}#items button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+#editMode[aria-pressed=true]{background:#fb99e5}#hint{color:#ffd39e}
+body.editing #chart{touch-action:none}body.editing main{grid-template-columns:minmax(0,1fr) minmax(290px,350px);gap:16px}
+body.editing section:nth-child(2){grid-area:1/1}
+body.editing section:first-child{display:flex;flex-direction:column;grid-area:1/2}
+body.editing #editor{order:-1;padding:0 0 12px}
+body.editing #strip,body.editing #zoom,body.editing #guides,body.editing #cones,body.editing #note,body.editing #review section:nth-child(2)>p{display:none}
+body.editing #chart{height:calc(100vh - 200px);min-height:360px;max-height:none;aspect-ratio:auto;cursor:grab}
+body.editing #chart:active{cursor:grabbing}
+body:not(.editing) #vectors{display:none}
+#vectors{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#vectors button{padding:6px 10px}
+#selection{font-size:16px;margin:0 0 8px}#items{max-height:20vh}
+#editor textarea{resize:vertical}
+@media(max-width:850px){body.editing main{display:flex;flex-direction:column-reverse}body.editing #chart{height:52vh;min-height:260px}}
+
+body.editing #junction{order:-1;margin:0 0 10px;padding:6px 0}
+body.editing #junction button,body.editing #arrival{padding:4px 6px}
+body.editing #focus{display:none}
+#cut{color:#ff9eac}#copy{background:#146759}#clipboard{max-width:90vw;width:680px;background:#103143;color:white;border:1px solid #568699}
+#clipboard textarea{height:34vh}#clipboard::backdrop{background:#061825bb}
+</style>
+<header><strong>Stillwater</strong><select id="picker" aria-label="Ride"></select><button id="editMode" aria-pressed="false">Edit map</button><button id="copy">Copy for AI</button><button id="export">Download JSON</button><small id="copied" role="status"></small><span id="report"></span><button id="gap" hidden>Next gap</button></header>
+<dialog id="clipboard"><p>Select and copy the review with Ctrl+C or ⌘C.</p><textarea id="payload" readonly></textarea><form method="dialog"><button>Close</button></form></dialog>
+<p id="error" role="status"></p><button id="archive" hidden>Download previous draft</button>
+<main hidden id="review">
+<section>
+<nav><select id="edge" aria-label="Photographed path"></select><span class="gold" id="span"></span></nav>
+<img id="photo" alt="Over the shoulder along the selected path">
+<div class="row" style="margin-top:12px"><button id="prev" aria-label="Previous snapshot">←</button><span id="count"></span><input type="range" id="range" min="0" aria-label="Snapshot"><button id="next" aria-label="Next snapshot">→</button></div>
+<div id="strip"></div>
+<div id="editor" hidden>
+<h3 id="selection">Map editor</h3>
+<p id="hint"></p>
+<div class="row"><button id="curve">Bézier</button><button id="cut">Delete segment</button><button id="removePoint">Delete point</button><button id="revert">Reset path</button></div>
+<textarea rows="3" id="instruction" placeholder="Instructions for the selected segment" aria-label="Segment instructions"></textarea>
+<div class="row"><button id="save">Add note</button><button id="cancel">Clear selection</button></div>
+<p id="saved" role="status"></p>
+<div id="items"></div>
+</div>
+<div id="junction">
+<div class="row"><label for="arrival">Check arrival</label><select id="arrival"></select><button id="focus">Locate junction</button></div>
+<div class="row" id="turns"></div>
+<p id="direction"></p>
+</div>
+</section>
+<section>
+<nav><div id="vectors"><button id="move">Move</button><button id="insert">+ Point</button><button id="connect">Connect</button><button id="annotate">Note</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="in" aria-label="Zoom in">+</button><small id="scale"></small></div><button id="zoom" aria-pressed="false">Close up</button><button id="cones" aria-pressed="true">All cameras</button><button id="guides" aria-pressed="true">Guides</button><select id="level" aria-label="Height slice"></select></nav>
+<canvas id="chart" aria-label="Map of camera positions, viewing angles, route coverage and permitted turns"></canvas>
+<p class="row"><span class="gold">▲ Camera &amp; view</span><span>━ In this shot</span><span class="cyan">━ Covered</span><span class="red">━ Gap</span><span class="green">➜ Allowed exit</span></p>
+<p>Pick a camera or path to see its snapshot. Select a junction dot to inspect its arrivals. Use ← and → to step through shots.</p>
+<p id="method"></p>
+</section>
+</main>
+<p id="note"></p>
+<script src="routes.js"></script>
+<script>
+window.framesByRide={}
+const $=id=>document.getElementById(id)
+const picker=$('picker'),level=$('level'),edge=$('edge'),arrival=$('arrival'),chart=$('chart'),ctx=chart.getContext('2d')
+const bg=new Image(),reverse=k=>k.split('>').reverse().join('>'),label=k=>k.replace('>',' → ')
+const pressed=id=>$(id).getAttribute('aria-pressed')==='true'
+const set=(id,v)=>$(id).setAttribute('aria-pressed',v)
+let id,map,data,shots,index=0,gaps,tracks,nodes,hits=[],view='all'
+for(const group of new Set(Object.values(maps).map(m=>m.group))){
+  const opt=document.createElement('optgroup');opt.label=group
+  for(const [k,m] of Object.entries(maps))if(m.group===group)opt.append(new Option(m.name,k))
+  picker.append(opt)
+}
+function openRide(key,n=0){
+  id=picker.value=key
+  map=maps[id]
+  editor.reset()
+  data=null
+  $('review').style.display='none'
+  $('error').textContent='Loading '+map.name+'…'
+  if(framesByRide[key])return init(n)
+  const script=document.createElement('script')
+  script.src='shoulder/'+key+'/frames.js'
+  script.onload=()=>{if(id===key)init(n)}
+  script.onerror=()=>{if(id===key)$('error').textContent='No snapshots available for '+map.name+'.'}
+  document.head.append(script)
+}
+function init(n){
+  data=framesByRide[id]
+  $('review').style.display=''
+  $('review').hidden=false
+  $('error').textContent=''
+  $('note').textContent=map.note
+  level.replaceChildren(...map.layers.map(([file,,,,height],i)=>new Option(height===undefined?file.split('-false')[0]:'Below '+height+' m',i)))
+  level.hidden=map.layers.length===1
+  bg.src=map.layers[0][0]
+  nodes=new Map();tracks=new Map();shots=[];gaps=[]
+  let total=0,missing=0
+  for(const t of data.trails){
+    tracks.set(t.key,t)
+    const [from,to]=t.key.split('>')
+    nodes.set(from,t.points[0]);nodes.set(to,t.points.at(-1))
+    t.step=t.length/(t.points.length-1)
+    total+=t.length
+    let end=0
+    function gapTo(i){
+      if(end>=i)return
+      gaps.push({t,start:end,end:i})
+      missing+=(i-end)*t.step
+    }
+    for(const shot of t.shots){
+      gapTo(shot.start)
+      end=Math.max(end,shot.end)
+      shot.t=t;shot.i=shots.length;shots.push(shot)
+    }
+    gapTo(t.points.length-1)
+  }
+  edge.replaceChildren(...data.trails.map(t=>new Option(label(t.key),t.key)))
+  arrival.replaceChildren(...Object.keys(map.turns).sort((a,b)=>reverse(a).localeCompare(reverse(b))).map(k=>new Option(label(k),k)))
+  $('report').textContent=shots.length+' snapshots · '+Math.round(total)+' m of paths · '+(missing?missing.toFixed(1)+' m uncovered':'No sampled gaps')
+  $('gap').hidden=!gaps.length
+  $('method').textContent='Cones show the viewing angle on level ground out to the reviewed distance. Lines show sampled path coverage '+(['ground','bsp'].includes(map.projection.type)?'with terrain sight checks.':'by camera framing only.')+' Check the photos for obstructions.'
+  view='all';set('guides',true)
+  editor.load()
+  select(Math.min(shots.length-1,Math.max(0,n)))
+}
+function chooseArrival(k){
+  arrival.value=k
+  const [from,to]=k.split('>')
+  const exits=map.turns[k]
+  $('turns').replaceChildren('From '+to+' ')
+  if(!exits.length)$('turns').append(' → '+(map.portals[to]??'End'))
+  for(const out of exits){
+    const button=document.createElement('button')
+    const dest=out.split('>')[1]
+    button.textContent='➜ '+(map.portals[dest]??dest)
+    button.onclick=()=>{select(tracks.get(out)?.shots[0].i??tracks.get(reverse(out)).shots.at(-1).i);chooseArrival(out)}
+    $('turns').append(button)
+  }
+  $('direction').textContent='Green arrows show exits when arriving from '+from+'. '+(shots[index].t.key===k?'':'Photo faces '+label(shots[index].t.key)+'.')
+  draw()
+}
+function select(i){
+  index=(i+shots.length)%shots.length
+  const shot=shots[index],t=shot.t
+  if(view==='junction')view='all'
+  edge.value=t.key
+  $('photo').src='shoulder/'+id+'/'+index+'.jpg'
+  $('photo').alt=label(t.key)+' · snapshot '+(index+1)
+  $('count').textContent=(index+1)+' / '+shots.length
+  $('range').max=shots.length-1;$('range').value=index
+  $('span').textContent=(shot.start*t.step).toFixed(1)+' – '+(shot.end*t.step).toFixed(1)+' m'
+  $('strip').replaceChildren(...shots.slice(Math.max(0,index-3),index+5).map(s=>{
+    const button=document.createElement('button'),im=new Image()
+    button.setAttribute('aria-pressed',s===shot)
+    im.src='shoulder/'+id+'/'+s.i+'.jpg';im.alt=''
+    button.append(im,'#'+(s.i+1));button.title=label(s.t.key)
+    button.onclick=()=>select(s.i)
+    return button
+  }))
+  const strip=$('strip'),active=strip.querySelector('[aria-pressed=true]')
+  strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.clientWidth)/2
+  history.replaceState(null,'','#'+id+'/'+(index+1))
+  editor.update()
+  chooseArrival(t.key)
+}
+function project([x,y,z]){
+  const p=map.projection
+  if(p.type==='ground'){
+    const [,a,b,k]=map.layers[level.selectedIndex]
+    return [(x-a)*k,(z-b)*k]
+  }
+  if(p.type==='bsp')return [640+(-32*z-p.x)*p.k,432+(32*x+p.z)*p.k]
+  const k=p.type==='sky'?410*Math.sqrt(3)/(p.h-y):p.k
+  return [410+(x-p.x)*k,410+(z-p.z)*k]
+}
+// Intersect the bottom and side planes of the perspective camera with
+// a horizontal plane at the rider. Cap the far edge at the sample span.
+function footprint(shot){
+  const {camera:[x,h,z],heading:a,pitch:p,t}=shot
+  const y=t.points[Math.round(shot.fraction*(t.points.length-1))][1]-(shot.drop??.75)
+  const dy=y-h,c=Math.cos(a),s=Math.sin(a),w=Math.cos(p),u=Math.sin(p)
+  const near=Math.max(0,dy/Math.tan(p-Math.atan(1/data.fy)))
+  let far=near+.5
+  for(const [X,,Z] of t.points.slice(shot.start,shot.end+1))far=Math.max(far,(x-X)*s+(z-Z)*c)
+  function at(d,side){
+    const half=(d*w+dy*u)/data.fx
+    return [x-d*s+c*half*side,y,z-d*c-s*half*side]
+  }
+  return [at(near,-1),at(far,-1),at(far,1),at(near,1)]
+}
+function draw(){
+  if(!data||!bg.naturalWidth||!bg.complete||!shots[index])return
+  const W=chart.clientWidth,H=chart.clientHeight,dpr=devicePixelRatio
+  chart.width=W*dpr;chart.height=H*dpr;ctx.scale(dpr,dpr)
+  const shot=shots[index],junction=arrival.value.split('>')[1]
+  const camera=s=>project(s.camera)
+  let center=[bg.width/2,bg.height/2],k=Math.min(W/bg.width,H/bg.height)
+  if(editor.active){
+    center=editor.center??center;k*=editor.zoom
+  }else if(view!=='all'){
+    const ps=view==='junction'?[project(nodes.get(junction)),camera(shot),...footprint(shot).map(project)]:[camera(shot),...footprint(shot).map(project)]
+    const bounds=[0,1].map(j=>[Math.min(...ps.map(p=>p[j])),Math.max(...ps.map(p=>p[j]))])
+    center=bounds.map(([a,b])=>(a+b)/2)
+    k=Math.max(k,Math.min(k*9,...bounds.map(([a,b],j)=>(j?H:W)*.82/(b-a||1))))
+  }
+  set('zoom',view!=='all')
+  const xy=([x,y])=>[W/2+(x-center[0])*k,H/2+(y-center[1])*k]
+  const at=p=>xy(project(p))
+  const unmap=([x,y])=>[center[0]+(x-W/2)/k,center[1]+(y-H/2)/k]
+  ctx.drawImage(bg,...xy([0,0]),bg.width*k,bg.height*k)
+  hits=[]
+  if(!pressed('guides')&&!editor.active)return
+  ctx.fillStyle='#05192944';ctx.fillRect(0,0,W,H)
+  ctx.lineJoin=ctx.lineCap='round'
+  function line(points,color,width,fill){
+    ctx.beginPath()
+    for(const p of points)ctx.lineTo(...p)
+    if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+  }
+  function turnArrows(branches,headsOnly=false){
+    for(const p of branches){
+      const [x,y]=p[0]
+      // Follow a shared stem until each arrow has visibly separated.
+      const i=p.findIndex(([u,v])=>Math.hypot(u-x,v-y)>=30 &&
+        branches.every(q=>q===p||q.every(([a,b])=>Math.hypot(u-a,v-b)>17)))
+      const j=i<0?p.length-1:i
+      const seg=p.slice(0,j+1)
+      if(!headsOnly){line(seg,'#062415',8);line(seg,'#65ff95',5)}
+      arrow(p[j],[2*p[j][0]-p[Math.max(0,j-3)][0],2*p[j][1]-p[Math.max(0,j-3)][1]],'#65ff95',12)
+    }
+  }
+  if(editor.active){editor.paint(at,unmap,line,k,turnArrows);return}
+  function arrow([x,y],[u,v],color,r){
+    const a=Math.atan2(v-y,u-x),c=Math.cos(a),s=Math.sin(a)
+    line([[x+c*r,y+s*r],[x-r*(c*.8-s*.75),y-r*(s*.8+c*.75)],[x-c*.4*r,y-s*.4*r],[x-r*(c*.8+s*.75),y-r*(s*.8-c*.75)]],'#071822',1.5,color)
+  }
+  function cone(s,active){
+    const quad=footprint(s).map(at),o=at(s.camera)
+    if(active){
+      line(quad,'#ffcf70',1.7,'#ffb23550')
+      line([quad[0],o,quad[3]],'#ffcf70',1)
+    }else{
+      const outline=[o,...quad,o]
+      line(outline,'#03151f55',2)
+      line(outline,'#d1edf78c',.95)
+    }
+  }
+  if(pressed('cones')&&!editor.active)for(const s of shots)if(s!==shot)cone(s,false)
+  if(!editor.active)cone(shot,true)
+  for(const t of data.trails){
+    const p=t.points.map(at)
+    line(p,'#031624',5);line(p,'#57eaff',2.5)
+    p.forEach(([x,y],i)=>hits.push([x,y,7,()=>select((t.shots.find(s=>s.start<=i&&s.end>=i)??t.shots.find(s=>s.end>=i)??t.shots.at(-1)).i)]))
+  }
+  for(const g of gaps)line(g.t.points.slice(g.start,g.end+1).map(at),'#ff435e',6)
+  const part=shot.t.points.slice(shot.start,shot.end+1).map(at)
+  line(part,'#453012',7);line(part,'white',4)
+  function marker(s,active){
+    const [x,y]=at(s.camera)
+    arrow([x,y],at([s.camera[0]-Math.sin(s.heading),s.camera[1],s.camera[2]-Math.cos(s.heading)]),active?'#ffbf46':'#d5f6ff',active?11:5)
+    hits.push([x,y,10,()=>select(s.i)])
+  }
+  for(const s of shots)if(s!==shot)marker(s,false)
+  for(const [name,p] of nodes){
+    const keys=Object.keys(map.turns).filter(key=>key.endsWith('>'+name))
+    if(!keys.length)continue
+    const [x,y]=at(p)
+    ctx.beginPath();ctx.arc(x,y,name===junction?6:4,0,Math.PI*2)
+    ctx.fillStyle=name===junction?'#69ff9f':'#0b2433';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.4;ctx.stroke()
+    hits.push([x,y,8,()=>inspect(keys[(keys.indexOf(arrival.value)+1)%keys.length])])
+  }
+  turnArrows(map.turns[arrival.value].map(key=>(tracks.get(key)?.points??tracks.get(reverse(key)).points.slice().reverse()).map(at)))
+  marker(shot,true)
+  editor.paint(at,unmap,line,k)
+}
+function inspect(k){
+  select(tracks.get(k)?.shots.at(-1).i??tracks.get(reverse(k)).shots[0].i)
+  if(!editor.active)view='junction'
+  set('guides',true);chooseArrival(k)
+}
+chart.onclick=e=>{
+  if(editor.active)return
+  const box=chart.getBoundingClientRect()
+  const score=([x,y,r])=>Math.hypot(e.clientX-box.left-x,e.clientY-box.top-y)/r
+  const hit=hits.filter(h=>score(h)<1).sort((a,b)=>(a[2]===7)-(b[2]===7)||score(a)-score(b))[0]
+  if(hit)hit[3]()
+}
+arrival.onchange=()=>inspect(arrival.value)
+$('focus').onclick=()=>inspect(arrival.value)
+picker.onchange=()=>openRide(picker.value)
+edge.onchange=()=>select(tracks.get(edge.value).shots[0].i)
+$('range').oninput=e=>select(+e.target.value)
+$('prev').onclick=()=>select(index-1)
+$('next').onclick=()=>select(index+1)
+$('gap').onclick=()=>{
+  const candidates=gaps.map(g=>(g.t.shots.find(s=>s.end>=g.end)??g.t.shots.at(-1)).i)
+  view='shot';set('guides',true);select(candidates.find(i=>i>index)??candidates[0])
+}
+$('zoom').onclick=()=>{view=view==='all'?'shot':'all';draw()}
+for(const key of ['cones','guides'])$(key).onclick=()=>{set(key,!pressed(key));draw()}
+level.onchange=()=>{bg.src=map.layers[level.selectedIndex][0]}
+bg.onload=draw
+window.onresize=draw
+window.onkeydown=e=>{
+  if(!data||editor.active||['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1))}
+}
+</script>
+<script src="editor.js"></script>
+<script>
+const [ride,num]=location.hash.slice(1).split('/')
+openRide(Object.hasOwn(maps,ride)?ride:'spot20',Number(num||1)-1)
+</script>
+</html>

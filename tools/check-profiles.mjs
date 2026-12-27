@@ -1,0 +1,93 @@
+// Run against Vite. The browser context is disposable and uses no existing rider data.
+import { chromium } from 'playwright-core'
+import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+
+const browser=await chromium.launch({
+  executablePath:process.env.CHROME??execFileSync('which',['chromium'],{encoding:'utf8'}).trim(),
+  args:['--enable-unsafe-swiftshader']
+})
+try {
+  const page=await browser.newPage({viewport:{width:1280,height:800}})
+  // Keep Vite hot reloads from navigating away mid-test.
+  await page.routeWebSocket(/\?token=/,()=>{})
+  const errors=[]
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
+  const click=id=>page.locator(id).evaluate(button=>button.click())
+  await page.addInitScript(()=>{
+    if(localStorage.getItem('seeded')) return
+    localStorage.setItem('seeded','true')
+    localStorage.setItem('rowing.sim.v1','{"strength":7}')
+    localStorage.setItem('survey:aurora','["Haven>Ferry@0,0,-4"]')
+    localStorage.setItem('footprint:aurora/44','[[0,0,-1]]')
+    localStorage.setItem('explored:aurora','["Haven>Ferry"]')
+    localStorage.setItem('explored:sunspire','["Marina>Quay"]')
+  })
+  await page.goto(process.env.BASE??'http://127.0.0.1:5173/')
+  const open=async()=>{
+    await page.waitForFunction(()=>document.getElementById('open-profiles')?.onclick!=null)
+    await click('#settings')
+    await click('#open-profiles')
+    await page.waitForSelector('#profiles[open]')
+  }
+  await open()
+  assert.equal(await page.inputValue('#sim-terrain'),'2')
+  await page.fill('#rider-name','River')
+  await click('#new-profile')
+  const id=await page.inputValue('#rider')
+  assert.ok(id)
+  assert.equal(await page.inputValue('#sim-strength'),'7')
+  await page.fill('#rider-name','River two')
+  await click('#rename-profile')
+  await page.screenshot({path:'/tmp/rowing-profiles.png'})
+  await click('#profiles .bar button')
+  await page.selectOption('#sim-terrain','3')
+  await page.locator('#sim-strength').press('ArrowRight')
+  await click('#tuning .bar button:last-child')
+  await click('#row')
+  const key='rowing.profile.'+id+'.footprint:aurora/44'
+  await page.waitForFunction(key=>localStorage.getItem(key),key)
+  await page.reload()
+  await page.waitForFunction(()=>document.getElementById('open-stats')?.onclick!=null)
+  await click('#open-stats')
+  assert.equal(await page.textContent('#stats-rider'),'River two')
+  assert.equal(await page.textContent('#stats-rows td:last-child'),'1')
+  await page.selectOption('#stats-map','Stillwater/Aurora')
+  assert.equal(await page.locator('#stats-rows tr').count(),1)
+  await click('#stats form button')
+  await open()
+  assert.equal(await page.textContent('#rider option:checked'),'River two')
+  assert.equal(await page.inputValue('#sim-strength'),'8')
+  assert.equal(await page.inputValue('#sim-terrain'),'3')
+  await page.selectOption('#rider',{value:''})
+  assert.equal(await page.inputValue('#sim-terrain'),'2')
+  assert.equal(await page.inputValue('#sim-strength'),'7')
+  await click('#profiles .bar button')
+  await click('#tuning .bar button:last-child')
+  await click('#open-stats')
+  assert.equal(await page.locator('#stats-rows tr').count(),0)
+  await click('#stats form button')
+  await click('#map')
+  await page.waitForSelector('#picker[open]')
+  page.once('dialog',d=>d.dismiss())
+  await click('#clear-selected')
+  assert.ok(await page.evaluate(()=>localStorage.getItem('explored:aurora')))
+  page.once('dialog',d=>d.accept())
+  await click('#clear-selected')
+  await click('#close')
+  await page.waitForTimeout(350)
+  const saved=await page.evaluate(()=>({...localStorage}))
+  assert.ok(saved[key])
+  assert.ok(saved['explored:sunspire'])
+  for(const k of ['survey:aurora','explored:aurora','footprint:aurora/44']) assert.equal(saved[k],undefined)
+  await open()
+  await page.selectOption('#rider',id)
+  page.once('dialog',d=>d.accept())
+  await click('#clear-current')
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null)
+  page.once('dialog',d=>d.accept())
+  await click('#delete-profile')
+  assert.equal(await page.inputValue('#rider'),'')
+  assert.equal(await page.evaluate(id=>Object.keys(localStorage).some(k=>k.startsWith('rowing.profile.'+id+'.')),id),false)
+  assert.deepEqual(errors,[])
+} finally {await browser.close()}

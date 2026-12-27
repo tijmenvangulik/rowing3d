@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyrule route review · Stillwater</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071b29;color:#e8f6fa;font:15px system-ui;accent-color:#69dfc9}
+header,section,footer,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{padding:16px 2vw;background:#102e42}
+strong{font:italic bold 24px Georgia;color:#fff6e6}
+small{color:#a7c7d5}
+button,select{font:inherit;font-weight:600;color:inherit;background:#183d53;border:1px solid #527084;border-radius:9px;padding:8px 12px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{background:#69dfc9;color:#072136}
+#play{background:#ffc586;color:#071b29;min-width:82px}
+main{display:grid;grid-template-columns:42% 1fr;gap:14px;padding:16px 2vw}
+article{min-width:0}
+section{min-height:55px}
+canvas,iframe{display:block;width:100%;height:clamp(340px,63vh,1000px);border-radius:12px;border:1px solid #335466;background:#03131c}
+canvas{cursor:crosshair;touch-action:none}
+label{display:flex;align-items:center;gap:6px}
+#position{flex:1;min-width:130px}
+output{font-variant-numeric:tabular-nums}
+#status{margin-left:auto;color:#69dfc9}
+#exits button{border-color:#69dfc9}
+@media(max-width:850px){main{grid-template-columns:1fr}canvas,iframe{height:42vh}}
+</style>
+<header><strong>Stillwater</strong> Route review
+<select id="scene" aria-label="Map"></select>
+<select id="route" aria-label="Approach"></select>
+<button id="reverse">⇄ Reverse</button>
+<label><input id="lines" type="checkbox" checked>Path lines</label>
+<output id="status">Loading scene…</output></header>
+<main>
+<article>
+<section><b>Overhead</b><button id="fit">Fit</button><label>Ceiling <input id="ceiling" type="range" step=".25"><output id="height"></output></label></section>
+<canvas id="map"></canvas>
+<section><small>Click a path to jump · Scroll to zoom · Drag to pan</small></section>
+</article>
+<article>
+<section><button id="seat" aria-pressed="true">Driver seat</button><button id="chase" aria-pressed="false">Third person</button>
+<span style="color:#ffc586">━ Local</span><span style="color:#76dcff">━ Exit</span>━ Approach<span style="color:#69dfc9">➤ Allowed</span></section>
+<iframe id="game" title="Route camera"></iframe>
+<section><button id="play">Play</button><input type="range" min="0" max="1" step=".0001" value="0" id="position" aria-label="Distance along approach"><output id="distance"></output><button id="junction">At crossing</button></section>
+</article>
+</main>
+<footer><b id="next">Allowed turns</b><nav id="exits"></nav></footer>
+<script type="module" src="./hyrule.mjs"></script>
+</html>

@@ -1,0 +1,979 @@
+{
+  "spot00": {
+    "status": "Changed",
+    "note": "Follow the dirt roads at the ranch and Valley. Crossroads offers the left road to Rise and the right route to Wood.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot008-ground.jpg",
+        -156.703,
+        -2.375,
+        4.496434467980469,
+        8
+      ]
+    ]
+  },
+  "spot01": {
+    "status": "Changed",
+    "note": "The square approach lines up with the stairs before climbing to the next terrace.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot0110-ground.jpg",
+        -47.391,
+        -33.921875,
+        13.879518072289157,
+        10
+      ]
+    ]
+  },
+  "spot02": {
+    "status": "Kept",
+    "note": "Both paved aisles pass between stones. North uses the fence opening and the tomb return shares the aisle.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot025-ground.jpg",
+        -28.046875,
+        -9.620000000000001,
+        26.47918240927231,
+        5
+      ]
+    ]
+  },
+  "spot03": {
+    "status": "Changed",
+    "note": "Follow the rising bank around the falls to the high platform. The final gap to the waterfall and drop to the lower pool remain.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot0318-ground.jpg",
+        -32.439,
+        -30.824,
+        10.727043533219964,
+        18
+      ]
+    ]
+  },
+  "spot04": {
+    "status": "Changed",
+    "note": "Follow the dirt bend past the houses and step up the Woods terraces. Two steep lips still require lifts.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot048-ground.jpg",
+        -28.078,
+        -27.281,
+        13.006367700853543,
+        8
+      ]
+    ]
+  },
+  "spot05": {
+    "status": "Changed",
+    "note": "Removed the diagonal over three hedges. Both directions use the gaps and the Woods turn sits in the entrance glade.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot052-ground.jpg",
+        -11.986,
+        -53.114,
+        12.357465432350386,
+        2
+      ]
+    ]
+  },
+  "spot06": {
+    "status": "Changed",
+    "note": "From the new Dock fork, dive between the pillars into the submerged doorway. The canyon branch climbs over the waterfall lip. The channel still runs under the bridge and the lab path goes over it.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot06-11-ground.jpg",
+        -69.75,
+        5.016,
+        8.529778271810557,
+        -11
+      ]
+    ]
+  },
+  "spot07": {
+    "status": "Changed",
+    "note": "Follow the rising walkway from Rock and the side ramp clear of the throne. Pool still dives to the Lake level.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot076-ground.jpg",
+        -23.375,
+        -45.109,
+        20.856718687764783,
+        6
+      ],
+      [
+        "spot0718-ground.jpg",
+        -23.375,
+        -45.109,
+        20.856718687764783,
+        18
+      ]
+    ]
+  },
+  "spot08": {
+    "status": "Kept",
+    "note": "The water loop clears the dock and uses the west tunnel for arrival instead of the open water spawn.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot084-ground.jpg",
+        -42.890625,
+        -27.414,
+        16.78297227604493,
+        4
+      ]
+    ]
+  },
+  "spot09": {
+    "status": "Kept",
+    "note": "Both directions use the bridge at Span. The Lake branch deliberately descends from Lip into the gorge.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot097-ground.jpg",
+        -65.438,
+        -25.172,
+        10.189009667176707,
+        7
+      ]
+    ]
+  },
+  "spot10": {
+    "status": "Kept",
+    "note": "Checked the four exits against the log tunnels, stone passage at Oak and pool. The River exit stays on the near side of the creature.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot103-ground.jpg",
+        -26.845,
+        -48.8125,
+        17.90348900458466,
+        3
+      ]
+    ]
+  },
+  "spot11": {
+    "status": "Kept",
+    "note": "The east line bends round the rock before the flags. The other side follows the temple front.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot116-ground.jpg",
+        -26.445,
+        -33.06,
+        12.569815258086296,
+        6
+      ]
+    ]
+  },
+  "spot12": {
+    "status": "Changed",
+    "note": "Both approaches use the centre of the shared stair flight. Fence returns via Landing, eliminating the drop to Road.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot1211-ground.jpg",
+        -33.906,
+        -58.844,
+        18.13288001133305,
+        11
+      ]
+    ]
+  },
+  "spot13": {
+    "status": "Kept",
+    "note": "The flag line clears the crates. The dune alternative reaches the ruin without cutting through it.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot136-ground.jpg",
+        -72.641,
+        -42.859,
+        7.733931280798099,
+        6
+      ]
+    ]
+  },
+  "spot15": {
+    "status": "Changed",
+    "note": "Follow the painted road through the bend to the moat.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot1531-ground.jpg",
+        -11.125,
+        -10.893,
+        15.28317656579593,
+        31
+      ]
+    ]
+  },
+  "spot16": {
+    "status": "Changed",
+    "note": "Stay on the valley floor until the climbing wall. A steep lift at the ladder replaces the long airborne diagonal.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot1653-ground.jpg",
+        -38.33,
+        -78.96875,
+        9.62632197414806,
+        53
+      ]
+    ]
+  },
+  "spot17": {
+    "status": "Changed",
+    "note": "Share the main span back from the pedestal. Two short gaps at broken crossings and a ladder lift remain. The rock beside Pillar is clear of the line.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot1723-ground.jpg",
+        -32.641,
+        -23.318,
+        18.706157443491815,
+        23
+      ]
+    ]
+  },
+  "spot18": {
+    "status": "Changed",
+    "note": "Separate floor slices revealed the lower flights and west stairs. Use their landings in both directions in place of the open air climbs.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot184-ground.jpg",
+        -23.283,
+        -28.125,
+        22.09393759229781,
+        4
+      ],
+      [
+        "spot188-ground.jpg",
+        -23.283,
+        -28.125,
+        22.09393759229781,
+        8
+      ],
+      [
+        "spot1812-ground.jpg",
+        -23.283,
+        -28.125,
+        22.09393759229781,
+        12
+      ]
+    ]
+  },
+  "spot20": {
+    "status": "Changed",
+    "note": "Bend passes between the white posts at ground level. Only Infield to South jumps the fence. South has no reverse jump.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "spot202-ground.jpg",
+        -32.037,
+        -64.4375,
+        14.59974273022793,
+        2
+      ]
+    ]
+  },
+  "market_day": {
+    "status": "Kept",
+    "note": "Both fountain and shop lines go around the crowd. The three street exits are distinct but close.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "market_day2-ground.jpg",
+        -11.05,
+        -17.296875,
+        33.37618832050702,
+        2
+      ]
+    ]
+  },
+  "shrine": {
+    "status": "Changed",
+    "note": "The return follows the west bank clear of the reflecting pool. Both directions share the steps.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "shrine5-ground.jpg",
+        5.427,
+        -25.7,
+        44.87204456043314,
+        5
+      ]
+    ]
+  },
+  "ganon_tou": {
+    "status": "Changed",
+    "note": "Approach on the low ground. The fork sits on solid land and the crossing follows the centre of the pink deck to the stone landing. Neutral steering crosses and returns.",
+    "group": "Hyrule",
+    "projection": {
+      "type": "ground"
+    },
+    "layers": [
+      [
+        "ganon_tou26-ground.jpg",
+        -13.765,
+        3.465,
+        20.69708947179303,
+        26
+      ]
+    ]
+  },
+  "Sunspire": {
+    "status": "Changed",
+    "note": "The tunnel side crossed the Monastery road between samples. Opened the shared side at Fern Cave, keeping the vault. Checked both directions on all three arms at 2 m and tested the entire mesh.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 8.984708898378642,
+      "z": 32.741624266781685,
+      "k": 1.100147653390281
+    },
+    "layers": [
+      [
+        "Sunspireplain.jpg"
+      ]
+    ]
+  },
+  "Aurora": {
+    "status": "Changed",
+    "note": "The outer lip of the Cavern exit reached into Iceberg to Seal. Narrowed that end to clear the adjacent channel. Checked Iceberg from Summit, Seal and Cavern at 2 m and reran the mesh test.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 3.2509469425118027,
+      "z": -5.5,
+      "k": 1.1930926216640503
+    },
+    "layers": [
+      [
+        "Auroraplain.jpg"
+      ]
+    ]
+  },
+  "CoralBay": {
+    "status": "Kept",
+    "note": "Checked the city blocks against the curved streets. Tested rounded turns at Arcade between Foundry, Market and Central as well as the waterfront. The corners clear the buildings.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": -9.102858832620797,
+      "z": -9.55308280859225,
+      "k": 1.0519100737710507
+    },
+    "layers": [
+      [
+        "CoralBayplain.jpg"
+      ]
+    ]
+  },
+  "Copper": {
+    "status": "Kept",
+    "note": "The return through Well uses the one channel between the two canyons. The side routes stay in their own valleys. Cutting across the central ridge would miss the passage.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 12.572675479347083,
+      "z": -20.201158489192835,
+      "k": 1.0996239777143793
+    },
+    "layers": [
+      [
+        "Copperplain.jpg"
+      ]
+    ]
+  },
+  "Lanterns": {
+    "status": "Kept",
+    "note": "Traced the loops between planted islands. Gate and the approach from Tea stay in the water around the lanterns. The tree canopy partly hides the channel overhead.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 4.760435741222125,
+      "z": 1.5118908073227715,
+      "k": 1.1629314887465168
+    },
+    "layers": [
+      [
+        "Lanternsplain.jpg"
+      ]
+    ]
+  },
+  "Crownmere": {
+    "status": "Kept",
+    "note": "The inner loop follows the bank around the castle. Checked the approach from Ford at the drawbridge and the wider outer bends against the land.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 12.699022389891098,
+      "z": -2.535206820493414,
+      "k": 1.1667213404930206
+    },
+    "layers": [
+      [
+        "Crownmereplain.jpg"
+      ]
+    ]
+  },
+  "Meridian": {
+    "status": "Kept",
+    "note": "Checked the straight accelerator run and the two sides of the station. The course lines pass between the supports and through the rings. Distant turns are hard to judge from the dark overview.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": -10,
+      "z": -19.03471142169164,
+      "k": 1.1584139933030029
+    },
+    "layers": [
+      [
+        "Meridianplain.jpg"
+      ]
+    ]
+  },
+  "Monsoon": {
+    "status": "Kept",
+    "note": "Checked the narrow market waterways against the open coast. The outer arc rejoins through the river mouth clear of shore buildings.",
+    "group": "Original rides",
+    "projection": {
+      "type": "lake",
+      "x": 8.687420027710914,
+      "z": -21.737745286313924,
+      "k": 1.1812709367598706
+    },
+    "layers": [
+      [
+        "Monsoonplain.jpg"
+      ]
+    ]
+  },
+  "WuhuIsland": {
+    "status": "Changed",
+    "note": "Split the duplicated road at Terrace. The 31 m common approach runs once, between North and the point where Ruins leaves the road. Checked the live terrain, close overheads and both directions at 2 m. Kept the steep temple and plateau climbs and waterfall descent.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 45.6953125,
+      "z": -68.1357421875,
+      "h": 508.45182031715416
+    },
+    "layers": [
+      [
+        "WuhuIslandsky0.jpg"
+      ]
+    ]
+  },
+  "e1m1": {
+    "status": "Changed",
+    "note": "Landing to Merge now offers Tunnel on the left and Bridge on the right. The world mesh omitted three closed door pieces at the grotto and landing. Cleared those and checked the bridge, tunnel and open doorways at 3 m.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "bsp",
+      "x": 456,
+      "z": 1324,
+      "k": 0.21839080459770116
+    },
+    "layers": [
+      [
+        "e1m1-all-false.jpeg"
+      ],
+      [
+        "e1m1-206-false.jpeg"
+      ],
+      [
+        "e1m1-126-false.jpeg"
+      ],
+      [
+        "e1m1-46-false.jpeg"
+      ],
+      [
+        "e1m1--34-false.jpeg"
+      ],
+      [
+        "e1m1--114-false.jpeg"
+      ],
+      [
+        "e1m1--178-false.jpeg"
+      ],
+      [
+        "e1m1--250-false.jpeg"
+      ],
+      [
+        "e1m1--322-false.jpeg"
+      ],
+      [
+        "e1m1--410-false.jpeg"
+      ],
+      [
+        "e1m1--482-false.jpeg"
+      ],
+      [
+        "e1m1--546-false.jpeg"
+      ]
+    ]
+  },
+  "e2m7": {
+    "status": "Changed",
+    "note": "The stair and bridge cross other floors. Checked the layers separately. Cleared eight moving pieces including the lift and train from the riding line. Rechecked at 3 m and the stair passage at 2 m after including head clearance. The guided lift remains.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "bsp",
+      "x": 1328,
+      "z": 624,
+      "k": 0.20652173913043478
+    },
+    "layers": [
+      [
+        "e2m7-all-false.jpeg"
+      ],
+      [
+        "e2m7-366-false.jpeg"
+      ],
+      [
+        "e2m7-302-false.jpeg"
+      ],
+      [
+        "e2m7-230-false.jpeg"
+      ],
+      [
+        "e2m7-158-false.jpeg"
+      ],
+      [
+        "e2m7-78-false.jpeg"
+      ],
+      [
+        "e2m7--18-false.jpeg"
+      ],
+      [
+        "e2m7--86-false.jpeg"
+      ],
+      [
+        "e2m7--186-false.jpeg"
+      ],
+      [
+        "e2m7--274-false.jpeg"
+      ],
+      [
+        "e2m7--334-false.jpeg"
+      ],
+      [
+        "e2m7--402-false.jpeg"
+      ],
+      [
+        "e2m7--466-false.jpeg"
+      ]
+    ]
+  },
+  "dm3": {
+    "status": "Kept",
+    "note": "Checked the high rampart, lower yard and shared transfer under the other routes. The separate moving model scan found no blockers.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "bsp",
+      "x": 532,
+      "z": 96,
+      "k": 0.35984848484848486
+    },
+    "layers": [
+      [
+        "dm3-all-false.jpeg"
+      ],
+      [
+        "dm3-494-false.jpeg"
+      ],
+      [
+        "dm3-350-false.jpeg"
+      ],
+      [
+        "dm3-286-false.jpeg"
+      ],
+      [
+        "dm3-206-false.jpeg"
+      ],
+      [
+        "dm3-142-false.jpeg"
+      ],
+      [
+        "dm3-78-false.jpeg"
+      ],
+      [
+        "dm3-6-false.jpeg"
+      ],
+      [
+        "dm3--66-false.jpeg"
+      ],
+      [
+        "dm3--162-false.jpeg"
+      ],
+      [
+        "dm3--274-false.jpeg"
+      ],
+      [
+        "dm3--370-false.jpeg"
+      ]
+    ]
+  },
+  "artisans": {
+    "status": "Kept",
+    "note": "Pavers passes below the causeway and Arch uses the opening. The high causeway ends in a drop. Kept the hedge garden loop at lawn level.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 163.546875,
+      "z": -108.93994140625,
+      "h": 88.88917472322578
+    },
+    "layers": [
+      [
+        "artisanssky0.jpg"
+      ]
+    ]
+  },
+  "bluff": {
+    "status": "Kept",
+    "note": "Cross the four suspension decks through their tent entrances. The unused western crossing lands low against the cliff. Checked both short town exits at Rise and Pool.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 17113,
+      "z": 18289.477294921875,
+      "h": 532.9772296793906
+    },
+    "layers": [
+      [
+        "bluffsky0.jpg"
+      ]
+    ]
+  },
+  "cabins": {
+    "status": "Kept",
+    "note": "The porch and firepit loop goes round the roots and under the ramp. The open boardwalk ends at closed doors. The upper platform requires a drop.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -75.6748046875,
+      "z": -132.500244140625,
+      "h": 114.54058518475969
+    },
+    "layers": [
+      [
+        "cabinssky0.jpg"
+      ]
+    ]
+  },
+  "crater": {
+    "status": "Kept",
+    "note": "The timber and stone spans carry the route where available. Short gaps remain by the islet and shrine lip. The roof obscures much of the lava tunnel from above.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 87.407958984375,
+      "z": -122.623291015625,
+      "h": 118.13482855221861
+    },
+    "layers": [
+      [
+        "cratersky0.jpg"
+      ]
+    ]
+  },
+  "everlook": {
+    "status": "Kept",
+    "note": "Checked both sides of the single gate. The forest branch leaves the road to stay on the ridge and rejoin at camp. Both town exits face open snow.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 21695.973388671875,
+      "z": 10330.810791015625,
+      "h": 990.6560812695366
+    },
+    "layers": [
+      [
+        "everlooksky0.jpg"
+      ]
+    ]
+  },
+  "gardens": {
+    "status": "Changed",
+    "note": "Both circuits meet at the top of the palace steps. One shared return lifts over the low brick barrier beside the arrow and follows the terrace.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -4.6498691406250146,
+      "z": 0.7975295410156207,
+      "h": 365.09949916366133
+    },
+    "layers": [
+      [
+        "gardenssky0.jpg"
+      ]
+    ]
+  },
+  "geffen": {
+    "status": "Kept",
+    "note": "The outer octagon stays above the tower court. Follow the west or north stairs back to the stalls. The south stairs would skip the market return.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 74.25,
+      "z": 74.2568359375,
+      "h": 87.14239954734062
+    },
+    "layers": [
+      [
+        "geffensky0.jpg"
+      ]
+    ]
+  },
+  "holiday": {
+    "status": "Kept",
+    "note": "Both lake bridges are on the ride. The climb leaves the lower road to reach the castle from the falls. Three abrupt rises remain. Return down the driveway.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -88,
+      "z": -94.58642578125,
+      "h": 668.8535636885559
+    },
+    "layers": [
+      [
+        "holidaysky0.jpg"
+      ]
+    ]
+  },
+  "lakeshire": {
+    "status": "Kept",
+    "note": "The stone span connects to the village. The woods return keeps the road on shore. Checked Shore and Crossroads from both sides of their short exits.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 19166.4658203125,
+      "z": 26406.54345703125,
+      "h": 445.2092951875064
+    },
+    "layers": [
+      [
+        "lakeshiresky0.jpg"
+      ]
+    ]
+  },
+  "lantern": {
+    "status": "Kept",
+    "note": "The planter loop uses the paving and stairs. Kept the descent from Ledge into the alley. The other alleys terminate at scene exits.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -1.5625,
+      "z": -7.00439453125,
+      "h": 72.90128287821811
+    },
+    "layers": [
+      [
+        "lanternsky0.jpg"
+      ]
+    ]
+  },
+  "manor": {
+    "status": "Kept",
+    "note": "The roof masks the foyer. Checked the two stair flights, shared room doors and tight ballroom turn from the seat. The garden door is blocked.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 0.4951171875,
+      "z": -15.779296875,
+      "h": 102.0618840169495
+    },
+    "layers": [
+      [
+        "manorsky0.jpg"
+      ]
+    ]
+  },
+  "plaza": {
+    "status": "Kept",
+    "note": "The canal goes beneath the pier and through the arch. The higher arcade route clears the planted strip and approaches the stairs on paving.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 10.5703125,
+      "z": 10.4765625,
+      "h": 244.1408627674657
+    },
+    "layers": [
+      [
+        "plazasky0.jpg"
+      ]
+    ]
+  },
+  "shibuya": {
+    "status": "Kept",
+    "note": "The steep shopping lane and zebra crossing routes meet on the boulevard. The street below the overhead structures remains continuous.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -44.25,
+      "z": -96.546875,
+      "h": 231.47906096845364
+    },
+    "layers": [
+      [
+        "shibuyasky0.jpg"
+      ]
+    ]
+  },
+  "snap-beach": {
+    "status": "Kept",
+    "note": "Rail uses the cutting, Surf stays on the sand. The stream crossing uses the bridge before the descent to the bay. The cape return stays in open water.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 30.085625,
+      "z": 20.779999999999998,
+      "h": 127.6004495894555
+    },
+    "layers": [
+      [
+        "snap-beachsky0.jpg"
+      ]
+    ]
+  },
+  "timber": {
+    "status": "Kept",
+    "note": "Checked the hollow log against the creek, the icy underpass and the rainbow tunnel. The bank entry and glide back to the log road join different elevations.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -1.1318359375,
+      "z": -12.2255859375,
+      "h": 191.45822665977133
+    },
+    "layers": [
+      [
+        "timbersky0.jpg"
+      ]
+    ]
+  },
+  "town": {
+    "status": "Kept",
+    "note": "The shops use the alley and garden stairs. The playground route crosses a low divider. The ends of the divider run into stalls or walls.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": 240.562255859375,
+      "z": -23.640625,
+      "h": 63.51185472601933
+    },
+    "layers": [
+      [
+        "townsky0.jpg"
+      ]
+    ]
+  },
+  "vice": {
+    "status": "Kept",
+    "note": "The canal route stays on the quay and follows the divided road to the beach. The island drive would require returning on the same bridge.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -978.602294921875,
+      "z": 146.890625,
+      "h": 1224.9636547229807
+    },
+    "layers": [
+      [
+        "vicesky0.jpg"
+      ]
+    ]
+  },
+  "wood": {
+    "status": "Kept",
+    "note": "Checked the tiled crossing and the arch beneath the canopy. Kept the short channel glide and eastern lip climb. The northern spur lacks a second exit.",
+    "group": "Imported rides",
+    "projection": {
+      "type": "sky",
+      "x": -17.9560546875,
+      "z": 119.19921875,
+      "h": 154.83226992915613
+    },
+    "layers": [
+      [
+        "woodsky0.jpg"
+      ]
+    ]
+  }
+}
