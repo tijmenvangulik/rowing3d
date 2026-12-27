@@ -15,7 +15,7 @@ export function decisions({paths,turns={}}) {
   const track=key=>paths[key]??paths[key.split('>').reverse().join('>')].slice().reverse()
   const rows=[]
   for(const [approach,exits] of Object.entries(turns)){
-    if(exits.length!==2) continue
+    if(exits.length<2) continue
     const node=approach.split('>')[1],incoming=track(approach).slice().reverse()
     const heading=bearing(at(incoming,3),incoming[0])
     const arms=exits.map(exit=>{
@@ -26,7 +26,7 @@ export function decisions({paths,turns={}}) {
         seen.add(key)
         const path=track(key)
         for(let j=1;j<path.length;j++) metres+=distance(path[j-1],path[j])
-        if(turns[key].length===2) break
+        if(turns[key].length>=2) break
         key=key.split('>')[1]+'>'+turns[key][0]
       }
       return {exit,angle,next:key.split('>')[1],metres:+metres.toFixed(1)}

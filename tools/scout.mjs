@@ -4,7 +4,7 @@ import { level } from './levels.mjs'
 import { compile } from './plan.mjs'
 import { gaps } from './gaps.mjs'
 import { chromium } from 'playwright-core'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 const [cmd,map,...args]=process.argv.slice(2)
@@ -62,6 +62,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME??execFile
   args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try {
   const page=await browser.newPage({viewport:{width:640,height:360}})
+  await page.addInitScript(()=>sessionStorage.setItem('rowing.testMaps','1'))
   page.on('pageerror',err=>console.error(err.message))
   const url=new URL(process.env.BASE??'http://127.0.0.1:5173/')
   if(draft) url.searchParams.set('draft',map)
@@ -91,7 +92,8 @@ try {
   url.searchParams.set('scout','1')
   if(route && !process.env.CLEAN) url.searchParams.set('buoys','1')
   if(route) url.searchParams.set('edge',shots[0].pose)
-  url.hash='Quake/'+map
+  const planPath=join('plans',map+'.json')
+  url.hash=draft?.course.scene||(existsSync(planPath)&&JSON.parse(readFileSync(planPath)).scene)||'Quake/'+map
   await page.goto(url.href)
   page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,160))})
   await page.waitForFunction(()=>window.scout!==undefined)

@@ -1,0 +1,131 @@
+{
+  "map": "manor",
+  "scene": "luigis_mansion/map2",
+  "viewerUnits": 80,
+  "id": "grand-staircase",
+  "name": "Grand Staircase",
+  "nodes": {
+    "Hall": [402, -90, 40],
+    "Wings": [684, -516, 40],
+    "Dance": [744, -900, 40],
+    "Stage": [702, -1476, 40],
+    "Curtain": [1032, -1254, 40],
+    "Kitchen": [726, 852, 40],
+    "Stove": [798, 1458, 40],
+    "Tiles": [606, 1242, 40],
+    "Foyer": [114, 0, 40],
+    "East": [234, -300, 150],
+    "West": [234, 300, 150]
+  },
+  "edges": {
+    "Hall>Wings": [
+      [402, -414, 40],
+      [426, -492, 40],
+      [492, -516, 40]
+    ],
+    "Wings>Dance": [
+      [684, -600, 40],
+      [678, -702, 40],
+      [696, -786, 40]
+    ],
+    "Dance>Stage": [
+      [654, -1062, 40],
+      [624, -1308, 40],
+      [636, -1440, 40]
+    ],
+    "Stage>Curtain": [
+      [798, -1536, 40],
+      [960, -1524, 40],
+      [1032, -1434, 40]
+    ],
+    "Curtain>Dance": [
+      [1032, -972, 40],
+      [990, -834, 40],
+      [906, -822, 40],
+      [822, -876, 40]
+    ],
+    "Wings>Kitchen": [
+      [726, -426, 40],
+      [726, 570, 40]
+    ],
+    "Kitchen>Stove": [
+      [792, 1008, 40],
+      [792, 1212, 40],
+      [792, 1368, 40]
+    ],
+    "Stove>Tiles": [
+      [720, 1512, 40],
+      [636, 1464, 40],
+      [606, 1374, 40]
+    ],
+    "Tiles>Kitchen": [
+      [612, 1020, 40],
+      [672, 912, 40]
+    ],
+    "Foyer>Hall": [
+      [306, 0, 40],
+      [378, -24, 40]
+    ],
+    "Foyer>East": [
+      [12, -120, 40],
+      [-30, -222, 40],
+      [0, -300, 40],
+      [24, -300, 45],
+      [180, -300, 161]
+    ],
+    "East>West": [
+      [234, -240, 168],
+      [234, -90, 274],
+      [234, 90, 274],
+      [234, 240, 168]
+    ],
+    "West>Foyer": [
+      [180, 300, 161],
+      [24, 300, 45],
+      [-6, 300, 40],
+      [-30, 228, 40],
+      [18, 96, 40]
+    ]
+  },
+  "float": [
+    "Hall>Wings",
+    "Wings>Dance",
+    "Dance>Stage",
+    "Stage>Curtain",
+    "Curtain>Dance",
+    "Wings>Kitchen",
+    "Kitchen>Stove",
+    "Stove>Tiles",
+    "Tiles>Kitchen",
+    "Foyer>Hall",
+    "Foyer>East",
+    "East>West",
+    "West>Foyer"
+  ],
+  "start": "Hall",
+  "spawns": [
+    "Hall"
+  ],
+  "junctions": {
+    "Foyer": [
+      "Hall",
+      "East",
+      "West"
+    ],
+    "Wings": [
+      "Hall",
+      "Kitchen",
+      "Dance"
+    ],
+    "Dance": [
+      "Wings",
+      "Curtain",
+      "Stage"
+    ],
+    "Kitchen": [
+      "Wings",
+      "Tiles",
+      "Stove"
+    ]
+  }
+}

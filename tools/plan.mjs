@@ -31,6 +31,13 @@ export function compile(plan, level) {
   if(!/^[a-z][a-z0-9-]*$/.test(id??'') || !name?.trim() || !Object.hasOwn(nodes,start))
     throw Error('Supply a lowercase slug, name and valid start')
   const course={authored:true,id:map+'-'+id,scene:plan.scene??'Quake/'+map,name,start,units:32,nodes:{},paths:{}}
+  // Surveys stay at 32 units/m. Other renderers have independent world scales
+  // and may use nested or numeric scene IDs that are unsuitable as filenames.
+  if(plan.viewerUnits!==undefined) {
+    if(!(Number.isFinite(plan.viewerUnits)&&plan.viewerUnits>0) || !plan.scene) throw Error('Invalid scene scale')
+    course.units=plan.viewerUnits
+    course.map=map
+  }
   if(floating.length) course.float=floating
   if(plan.avoidTextures) course.avoidTextures=plan.avoidTextures
   const joins=new Map()
@@ -69,6 +76,20 @@ export function compile(plan, level) {
       if(!line(path[i-1],path[i])) throw Error(edge+' blocked after smoothing near '+path[i])
     }
     course.paths[edge]=path.map(metres)
+  }
+  if(plan.splitTracks){
+    for(const [key,via] of Object.entries(plan.splitTracks)){
+      const [a,b]=key.split(">")
+      if(!course.paths[a+">"+via]||!course.paths[via+">"+b]) throw Error("Invalid split track "+key)
+    }
+    course.splitTracks=plan.splitTracks
+  }
+  if(plan.headingBlend!==undefined) {
+    if(!Number.isFinite(plan.headingBlend) || plan.headingBlend<=0) throw Error('Invalid heading blend')
+    for(const [key,path] of Object.entries(course.paths)) {
+      if(profile(path).metres<2*plan.headingBlend) throw Error('Overlapping heading blends on '+key)
+    }
+    course.headingBlend=plan.headingBlend
   }
   if(plan.junctions) return connect(course,plan.junctions,plan.spawns,plan.openJunctions)
   const seen=new Set(), active=new Set()
@@ -115,8 +136,10 @@ export function profile(path) {
 }
 
 // A junction names the stem and its left/right arms in approach order.
-// Entering from either arm sends the rider back along the shared stem.
+// Open junctions allow every turn except going straight back.
 function connect(course,junctions,spawns,open=[]) {
+  const all=open==='all'
+  if(all) open=Object.keys(junctions)
   if(!Array.isArray(open)||open.some(id=>!Object.hasOwn(junctions,id))) throw Error('Unknown open junction')
   const {nodes,paths,start}=course
   for(const key of Object.keys(paths)) {
@@ -133,13 +156,20 @@ function connect(course,junctions,spawns,open=[]) {
       turns[b+'>'+id]=[a]
       continue
     }
-    if(links.length!==3 || !Array.isArray(fork) || fork.length!==3 || !links.every(k=>fork.includes(k)))
-      throw Error('Expected two neighbours or a [stem,left,right] junction at '+id)
-    const [stem,left,right]=node[2]=fork
-    turns[stem+'>'+id]=[left,right]
-    // Rotate the same cyclic order to give each approach its own left/right.
-    turns[right+'>'+id]=open.includes(id)?[stem,left]:[stem]
-    turns[left+'>'+id]=open.includes(id)?[right,stem]:[stem]
+    const isOpen=open.includes(id)
+    if((links.length!==3 && !(isOpen && links.length===4)) || !Array.isArray(fork) ||
+      fork.length!==links.length || !links.every(k=>fork.includes(k)))
+      throw Error('Expected neighbours in cyclic order at '+id)
+    node[2]=fork
+    const stem=fork[0]
+    // Keep serialized approach order stable for existing three-way plans.
+    for(const i of fork.length===3?[0,2,1]:[0,1,2,3]) {
+      const from=fork[i]
+      const key=from+'>'+id
+      turns[key]=isOpen || i===0 ? [...fork.slice(i+1),...fork.slice(0,i)] : [stem]
+      // Stay on the original circuit at merges. Four-way crossings default to centre.
+      if(all && fork.length===3 && i===1) (course.preferred??={})[key]=stem
+    }
   }
   course.spawns=spawns??[start]
   if(!course.spawns.includes(start) || course.spawns.some(k=>!Object.hasOwn(nodes,k)))

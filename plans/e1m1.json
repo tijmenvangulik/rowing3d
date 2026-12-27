@@ -37,7 +37,7 @@
   "junctions": {
     "Inlet": ["Split", "Grotto", "Cove"],
     "Split": ["Inlet", "Tunnel", "Bridge"],
-    "Merge": ["Landing", "Bridge", "Tunnel"],
+    "Merge": ["Landing", "Tunnel", "Bridge"],
     "Landing": ["Merge", "Steps", "Hall"]
   }
 }

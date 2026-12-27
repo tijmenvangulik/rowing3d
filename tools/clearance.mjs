@@ -54,7 +54,7 @@ export function cameraRisks(world,course,plan={}) {
   for(const k of Object.keys(seated)) if(!Number.isFinite(cfg[k])||cfg[k]<0||cfg[k]>3)
     throw Error('Invalid seated camera dimension '+k)
   const {forward,back,side,up,down,padding}=cfg
-  const units=course.units??32
+  const units=course.map?32:course.units??32
   const tracks=new Map(),incoming=new Map(),risks=[]
   for(const [key,path] of Object.entries(course.paths)){
     const p=path.map(([x,h,z])=>[-z,-x,h])

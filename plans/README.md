@@ -4,6 +4,50 @@ Use one plan per map. The agent chooses the course, including the return
 leg, by inspecting the architecture in the viewer. The compiler rounds the
 supplied bends and checks collisions. It never chooses a destination.
 
+## Visual review before accepting a map
+
+Keep one row per map in the review notes. Record the build or route
+revision, reviewer, overhead views and levels examined, shoulder snapshots and approaches
+checked, findings, changes and the result of the recheck. Start each row
+open. Reopen affected rows after route, terrain or passage changes.
+
+1. **Read the landscape first.** Inspect the textured overhead with trails
+   hidden. Identify roads, footpaths, stair flights, fence openings, bridges,
+   gates, tunnels and destinations. Inspect a separate height slice wherever
+   floors overlap. Zoom in until both sides of each crossing are legible.
+2. **Trace the actual ride.** Overlay the final sampled tracks, including
+   return paths and exit branches. Follow every edge from end to end.
+   Compare both banks at water crossings and both sides of walls. If a line
+   cuts across a barrier, check for an opening or bridge beside it. Prefer
+   the route a rider can see. Record the rider benefit of any intentional
+   climb over a rock, gap or fence. Check each linked pair against the
+   visible entrances in both scenes. Spawn coordinates alone can mislead.
+3. **Inspect the camera coverage.** Open `scout/route-review/index.html`
+   directly from disk. Keep **All cameras** on for the overview. Follow
+   the white section through the overlapping shoulder photos, including
+   tight turns, gates and stacked floors. Use **Next gap** for red sections.
+   Cones approximate the viewing angle on level ground. Framing alone
+   cannot establish visibility through scenery. Keep the review open if
+   any stretch is hidden or unphotographed, and get a better view.
+4. **Check each approach at crossings.** Click a junction and switch
+   **Check arrival** through each incoming arm. Match the green arrows to
+   the outgoing lines. The photo follows one direction per physical path.
+   Check the opposite approach in motion when needed. Verify each lean and that
+   neutral travel stays local. If an obstacle forces a jump, reconsider
+   the whole approach and the crossing location before adding height.
+   Record the closest gate, bridge, stair or ground route and why it works
+   or fails. Check entry and exit independently. A good jump out can be
+   a bad way in. Verify the reverse options in the live turn menu.
+   The [Hyrule review page](hyrule/README.md#inspecting-a-junction) provides supplementary live checks.
+5. **Recheck the result.** After a correction regenerate the overlay and
+   revisit the affected approaches in both directions. Run the automated
+   checks separately. A generated picture or a passing collision scan does
+   not count as looking at the route. Leave unresolved issues and hardware
+   checks open and distinguish them from completed desktop checks.
+
+See the [other rides](../docs/route-review.md) and the [Hyrule review register](hyrule/README.md#visual-review-register)
+for an example.
+
 ## Independent attempts
 
 Run `node tools/blind.mjs MAP` with Vite running. Give a fresh agent only
@@ -97,6 +141,13 @@ Keep the plan ID stable for small edits. Choose a new ID for a replacement.
   each direction. Use this for interconnected circuits. The compiler
   verifies a way back from each incoming track to each reachable spawn.
   Check the local turning angles and lean directions on every approach.
+- Set `openJunctions` to `"all"` to open every junction and default to
+  the stem when entering a three-way junction from either arm. Open
+  four-way junctions use `[stem, left, centre, right]` in cyclic order.
+  The centre exit is the default on each approach.
+- For tight turns, `headingBlend` sets the metres before and after each
+  junction over which the camera rotates along the original path. Steering
+  locks at the start of the rotation. Leave twice this distance between nodes.
 - Align the approaches to a junction so both exits start smoothly. Use
   broad curves and inspect the seated view in both directions. A crossing
   at a different elevation needs separate nodes. Riders may stay on a subloop by choice.
