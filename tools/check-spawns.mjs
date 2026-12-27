@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
-const server=await preview({configFile:false,build:{outDir:process.argv[2]??'dist-originals'},preview:{host:'127.0.0.1',port:0}})
+const server=await preview({configFile:false,base:process.env.VITE_BASE_PATH??'/',build:{outDir:process.argv[2]??'dist'},preview:{host:'127.0.0.1',port:0}})
 let browser
 try {
   browser=await chromium.launch({executablePath:process.env.CHROME??execFileSync('which',['chromium'],{encoding:'utf8'}).trim(),

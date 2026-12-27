@@ -1,15 +1,19 @@
-// Check the originals-only GitHub Pages artifact, without playing audio.
+// Check the full GitHub Pages artifact, without playing audio or loading remote maps.
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,readdirSync,openSync,readSync,closeSync} from 'node:fs'
 import {join} from 'node:path'
-const root=process.env.PAGES_OUT_DIR??'dist-originals'
+const root=process.env.PAGES_OUT_DIR??'dist'
 const prefix=process.env.VITE_BASE_PATH??'/rowing/'
 const site='https://traverseda.github.io'+prefix
 const html=readFileSync(join(root,'index.html'),'utf8')
 assert.ok(html.includes('href="'+prefix+'blog/"'))
 assert.equal(existsSync(join(root,'data')),false,'Do not publish local test data')
 const maps=['Aurora','Sunspire','CoralBay','Copper','Lanterns','Crownmere','Meridian','Monsoon']
-assert.deepEqual(readdirSync(join(root,'thumbnails')).sort(),maps.map(m=>m+'.jpg').sort())
+const thumbnails=readdirSync(join(root,'thumbnails'))
+for(const map of maps)assert.ok(thumbnails.includes(map+'.jpg'),'Missing original thumbnail: '+map)
+for(const file of ['basis_transcoder.wasm','librw.wasm'])
+  assert.ok(existsSync(join(root,file)),'Missing test-catalog support file: '+file)
+assert.ok(readdirSync(join(root,'assets')).some(file=>/^testScenes-.*\.js$/.test(file)),'Missing lazy test-map catalog')
 for(const path of ['blog/index.html','docs/devlog/monsoon/index.html','docs/vistas/index.html','docs/maps.html','docs/coral.svg','docs/aurora.svg','docs/sunspire.svg','icon.svg','fontello.woff2','noclip-LICENSE.txt'])
   assert.ok(existsSync(join(root,path)),'Missing published file: '+path)
 assert.ok(readdirSync(join(root,'assets')).some(f=>f.endsWith('.wasm')),'Missing renderer WebAssembly')
@@ -31,4 +35,4 @@ for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.ogg'
   try {readSync(fd,header,0,4,0)}finally{closeSync(fd)}
   assert.equal(header.toString(),'OggS','Unresolved or invalid audio file: '+file)
 }
-console.log('Pages artifact checks pass: eight original rides, devlog links and images, deployment prefix, and local audio containers')
+console.log('Pages artifact checks pass: original rides, lazy test catalog, devlog links and images, deployment prefix, and local audio containers')

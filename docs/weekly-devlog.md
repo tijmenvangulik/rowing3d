@@ -63,7 +63,9 @@ The checkout must contain the existing Git LFS recordings, not pointer files.
 
 The AI session implements, tests and documents the increment but does not commit or push.
 The runner checks changed paths and requires implementation changes for a release.
-The runner repeats the full tests, packed overlap scan, originals-only build and Pages artifact checks.
+The runner repeats the full tests, packed overlap scan, full build and Pages artifact checks.
+The same app contains the lazy test catalog, unlocked by `/testmaps` in the map search.
+The release check verifies the unlock without fetching remote scene assets.
 The runner checks the current original lineup, thumbnails, old bookmarks and devlog navigation in Chromium.
 The session also runs relevant turn, clearance, visibility, profile, terrain, ring and stereo checks.
 Browser release checks keep sound off and do not establish physical headset or audio behavior.

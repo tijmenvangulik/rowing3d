@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
-const server=process.argv[2]?null:await preview({configFile:false,base:process.env.VITE_BASE_PATH??'/rowing/',build:{outDir:'dist-originals'},preview:{host:'127.0.0.1',port:0}})
+const server=process.argv[2]?null:await preview({configFile:false,base:process.env.VITE_BASE_PATH??'/rowing/',build:{outDir:'dist'},preview:{host:'127.0.0.1',port:0}})
 const site=(process.argv[2]??server.resolvedUrls.local[0]).replace(/\/?$/,'/')
 const captures=process.argv[3]??process.env.CAPTURE_DIR
 if(captures)mkdirSync(captures,{recursive:true})

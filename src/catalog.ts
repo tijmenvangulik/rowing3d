@@ -1,7 +1,7 @@
 import { profiles } from './saves'
 import { testMapsKey } from './game/profiles'
 
-const available=import.meta.env.MODE!=='sunspire' && import.meta.env.MODE!=='originals'
+const available=import.meta.env.MODE!=='sunspire'
 export let tests:typeof import('./testScenes')|undefined
 
 export async function loadCatalog() {

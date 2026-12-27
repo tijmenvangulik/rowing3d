@@ -1,14 +1,12 @@
 // Smoke-test the local production build, including obsolete bookmarks.
-import { existsSync,readdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
-const originals=process.argv.includes('--originals')
-const outDir=originals?'dist-originals':'dist'
+const outDir='dist'
 assert.equal(existsSync(outDir+'/data'),false)
-if(originals) assert.equal(readdirSync(outDir+'/thumbnails').length,8)
 let remote=false
 const requests=[]
 const server=await preview({configFile:false,base:process.env.VITE_BASE_PATH??'/',build:{outDir},preview:{host:'127.0.0.1',port:0}})
@@ -38,11 +36,10 @@ try {
   const catalog=page.locator('#entries [data-scene="WiiSportsResort/WuhuIsland"]')
   const toggle=async()=>{
     await page.click('#map')
-    await page.fill('#search','testmaps')
+    await page.fill('#search','/testmaps')
     await Promise.all([page.waitForEvent('load'),page.press('#search','Enter')])
     await home()
   }
-  if(originals) await page.addInitScript(()=>sessionStorage.setItem('rowing.testMaps','1'))
   await page.goto(origin)
   await home()
   const scenes=await page.locator('#entries [data-game="Stillwater"]').evaluateAll(btns=>btns.map(b=>b.dataset.scene))
@@ -68,7 +65,7 @@ try {
     await page.waitForURL('**/#Stillwater/Aurora',{timeout:60000})
     await home()
   }
-  if(!originals) {
+  async function checkCatalog() {
     await toggle()
     assert.equal(await catalog.count(),1)
     assert.equal(await page.locator('#atlas-button').count(),0)
@@ -109,6 +106,7 @@ try {
     assert.equal(await catalog.count(),0)
     assert.equal(await page.locator('#atlas').count(),0)
   }
+  await checkCatalog()
   assert.deepEqual(errors,[])
   console.log(outDir,'passed. Checked lineup, thumbnails, launch options, bookmarks and catalog visibility.',requests.length,'external requests.')
 } finally {

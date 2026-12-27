@@ -11,8 +11,11 @@ import { aurora } from '../src/game/aurora.ts'
 
 // Original courses don't use the browser-only Studio camera clip player.
 const bundle=await build({stdin:{contents:"export {Voyage} from './src/game/course'; export {Tuning} from './src/tuning'",resolveDir:process.cwd()},
-  define:{'import.meta.env.DEV':'false','import.meta.env.MODE':'"originals"'},bundle:true,format:'esm',write:false,
+  define:{'import.meta.env.DEV':'false','import.meta.env.MODE':'"production"'},bundle:true,format:'esm',write:false,
   plugins:[{name:'no-studio',setup(b){
+    // Keep this original-course unit fixture independent of lazy scene loaders.
+    b.onResolve({filter:/^\.\/catalog$/},()=>({path:'catalog',namespace:'mock-catalog'}))
+    b.onLoad({filter:/.*/,namespace:'mock-catalog'},()=>({contents:'export const tests=undefined; export async function loadCatalog(){}; export function toggleCatalog(){}'}))
     b.onResolve({filter:/^\.\/saves$/},()=>({path:'saves',namespace:'mock'}))
     b.onLoad({filter:/^saves$/,namespace:'mock'},()=>({contents:`
       export const profiles={data:{getItem:()=>JSON.stringify(['Marina>Quay'])}}

@@ -38,4 +38,3 @@ surveys/*.mesh.json
 /public/fontello.woff2
 /public/basis_transcoder.wasm
 /public/librw.wasm
-dist-originals/

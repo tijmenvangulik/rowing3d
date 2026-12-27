@@ -92,15 +92,14 @@ a static build in `dist/`, and `npm run preview` to inspect it.
 The tests also check the packed original meshes for differently coloured faces sharing the same area on the same plane and for faces coincident with their own reflections. Run `node tools/check-overlaps.mjs --details` for triangle indices and coordinates in metres.
 Run `node tools/check-lineup.mjs` against that build to check all eight launches, thumbnails and the retired bookmarks.
 
-## Publishing the eight original rides
+## Publishing Stillwater
 
-Run `npm run build:originals`, check it with `node tools/check-lineup.mjs --originals`,
-and serve only `dist-originals/` at the site root. This build omits the test catalog,
-its unlock, routes, surveys, thumbnails and game loaders. It uses the MIT-licensed
-noclip viewer and the smaller WebAssembly build in `rust/viewer/`, generated from
-`rust/Cargo.toml` with the same wasm-bindgen version as the full build.
-All static builds exclude `public/data/`. Deploy to an empty directory or
-remove stale assets from earlier deployments.
+GitHub Pages serves one full build from `npm run build` and `dist/`.
+The original rides appear first. Enter `/testmaps` in the map search and press
+Enter to unlock the test catalog, just as on the development server.
+The test catalog loads lazily in the same app. There is no separate test-map deployment.
+Remote scene assets load from noclip.website; the build does not copy `public/data/`.
+Deploy to an empty directory or remove stale assets from earlier deployments.
 
 ## Optional test maps
 
@@ -220,22 +219,22 @@ The game header links to the devlog and source code.
 GitHub Pages uses GitHub Actions as its source. The workflow in
 `.github/workflows/pages.yml` tests and deploys each push to `main`.
 Pull requests run the same checks without deployment.
-The Pages workflow uses the eight-ride originals build, not the optional test catalog.
+The Pages workflow uses one full build. `/testmaps` in the map search unlocks the optional test catalog.
 The checkout must contain the existing Git LFS audio files, not pointer text.
 Reproduce the production checks with these commands:
 
 ```sh
 npm test
-VITE_BASE_PATH=/rowing/ npm run build:originals
+VITE_BASE_PATH=/rowing/ npm run build
 npm run test:pages
-nix shell nixpkgs#nodejs_24 nixpkgs#chromium nixpkgs#which -c bash -c 'VITE_BASE_PATH=/rowing/ node tools/check-lineup.mjs --originals && node tools/smoke-pages.mjs'
-VITE_BASE_PATH=/rowing/ npm run preview -- --outDir dist-originals --host 127.0.0.1
+nix shell nixpkgs#nodejs_24 nixpkgs#chromium nixpkgs#which -c bash -c 'VITE_BASE_PATH=/rowing/ node tools/check-lineup.mjs && node tools/smoke-pages.mjs'
+VITE_BASE_PATH=/rowing/ npm run preview -- --host 127.0.0.1
 ```
 
 Open `/rowing/` and `/rowing/blog/` on the preview server.
 Runtime asset paths use Vite's deployment prefix. The default development prefix is `/`.
 The build includes all eight original rides, the atlas, the devlog and the illustrated design notes.
-The build excludes local data and the optional test catalog.
+The build excludes local data. The test catalog stays hidden until unlocked for the active profile.
 Browser checks keep sound off. They do not establish headset or audio behavior.
 
 The blog index lives in `blog/index.html`. The existing entry remains in
@@ -388,7 +387,7 @@ continuous across junctions and supply a ground surface for free drive.
 The physics samples six metres of track around the boat, ignores grades
 up to 1% and caps the effect at 20%. The preview follows default turns after
 the selected branch and stops at scene boundaries. Run `node tools/check-terrain.mjs`
-after `npm run build:originals` to check the ride loop in Chromium.
+after `npm run build` to check the ride loop in Chromium.
 
 ### Calibrating a rowing machine
 

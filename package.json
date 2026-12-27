@@ -10,7 +10,6 @@
     "dev": "node tools/quest.mjs",
     "dev:usb": "vite --port 5173 --strictPort --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "build:originals": "tsc --noEmit && vite build --mode originals",
     "build:sunspire": "tsc --noEmit && vite build --mode sunspire --config vite.sunspire.config.ts",
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts",
