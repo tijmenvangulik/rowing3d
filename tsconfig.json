@@ -11,8 +11,9 @@
     "useDefineForClassFields": false,
     "paths": { "noclip-rust-support": ["./rust/pkg/index.d.ts"] },
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "webxr"]
+    "types": ["vite/client", "webxr", "@webgpu/types"]
   },
   "include": ["src"]
 }
