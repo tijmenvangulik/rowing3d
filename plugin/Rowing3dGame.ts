@@ -52,7 +52,7 @@ namespace tijmenvangulik_rowing3d {
 
         constructor(controller: dashboard.Controller) {
             super(controller);
-            this.caption = '3D rowing game';
+            this.caption = '3D rowing game Stillwater';
             this.defaultWidth = DEFAULT_WIDTH;
             this.defaultHeight = DEFAULT_HEIGHT;
         }
@@ -262,7 +262,7 @@ namespace tijmenvangulik_rowing3d {
         private _addTimer: number;
 
         public init() {
-            dashboard.widgetRegistry().register(Rowing3dWidget, WIDGET_ID, '3D rowing game',
+            dashboard.widgetRegistry().register(Rowing3dWidget, WIDGET_ID, '3D rowing game Stillwater',
                 [ergometerWidgets.MENU_ANIMATION_WIDGET_GROUP],
                 'Row through the 3D world of the game Stillwater. The boat goes as fast as you row and follows the route by itself.');
             //the widgets of the dashboard are created after the plugin is loaded
