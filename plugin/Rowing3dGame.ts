@@ -15,7 +15,8 @@ namespace tijmenvangulik_rowing3d {
     const GAME_URL = 'https://tijmenvangulik.github.io/rowing3d/';
     /** the game only accepts data in a separate window with this name */
     const WINDOW_NAME = 'ergometerspace_rowing3d';
-    const INSTRUCTION_KEY = 'tijmenvangulik_rowing3d_instruction';
+    const DEFAULT_WIDTH = 6;
+    const DEFAULT_HEIGHT = 14;
     /** a number, because the const enum pm3.StrokePhase does not exist when the app runs */
     const DRIVE = 2;
 
@@ -52,8 +53,8 @@ namespace tijmenvangulik_rowing3d {
         constructor(controller: dashboard.Controller) {
             super(controller);
             this.caption = '3D rowing game';
-            this.defaultWidth = 6;
-            this.defaultHeight = 14;
+            this.defaultWidth = DEFAULT_WIDTH;
+            this.defaultHeight = DEFAULT_HEIGHT;
         }
 
         public initControl() {
@@ -258,32 +259,40 @@ namespace tijmenvangulik_rowing3d {
     }
 
     class Rowing3dPlugin extends ExternalPlugin {
-        private _instructionTimer: number;
+        private _addTimer: number;
 
         public init() {
             dashboard.widgetRegistry().register(Rowing3dWidget, WIDGET_ID, '3D rowing game',
                 [ergometerWidgets.MENU_ANIMATION_WIDGET_GROUP],
                 'Row through the 3D world of the game Stillwater. The boat goes as fast as you row and follows the route by itself.');
             //the widgets of the dashboard are created after the plugin is loaded
-            this._instructionTimer = window.setTimeout(() => this.showInstruction(), 1500);
+            this._addTimer = window.setTimeout(() => this.addFirstWidget(), 500);
         }
 
-        /** once, after the first installation: how to add the widget */
-        private showInstruction() {
-            if (localStorage.getItem(INSTRUCTION_KEY)) return;
-            localStorage.setItem(INSTRUCTION_KEY, 'true');
-            if (app.dashboardController.findWidget(WIDGET_ID)) return;
-            notifier.controller.showMessage(`<b>The 3D rowing game is installed.</b> Add it to your dashboard:
-                <ol class="rowing3d-instruction">
-                  <li>Close the Plugins window.</li>
-                  <li>Press <i class="ti-edit"></i> (Modify active dashboard) at the top right.</li>
-                  <li>Press <i class="ti-plus"></i> (add widgets) and choose <b>Animation</b> &gt; <b>3D rowing game</b>.</li>
-                  <li>Press <i class="ti-x"></i> at the top right when you are done.</li>
-                </ol>`, notifier.NotifyType.info, 60000);
+        /** after the first installation: put the widget at the bottom of the current dashboard */
+        private addFirstWidget() {
+            const controller = app.dashboardController;
+            //these settings exist when the widget was on a dashboard before, then the user decides
+            if (!controller.grid || controller.findWidget(WIDGET_ID) || localStorage.getItem(`dashboard_${WIDGET_ID}_settingsWidget`)) return;
+            //the saved positions are also right on a phone, which shows all widgets below each other
+            let bottom = 0;
+            controller.forEachWidget((widget) => {
+                const position = widget.readSettingsFromControl();
+                bottom = Math.max(bottom, (position.y || 0) + (position.height || DEFAULT_HEIGHT));
+            });
+            const width = controller.gridColumnCount > 0 ? Math.min(DEFAULT_WIDTH, controller.gridColumnCount) : DEFAULT_WIDTH;
+            const widget = controller.newWidget(WIDGET_ID, true, {x: 0, y: bottom, width: width, height: DEFAULT_HEIGHT});
+            //in edit mode the app saves the dashboard when the user leaves it
+            widget.saveState();
+            if (!controller.modifyMode) {
+                controller.saveState();
+                controller.pubsubs.pubDashboardChanged(controller);
+            }
+            widget.containterElement.scrollIntoView({behavior: 'smooth', block: 'center'});
         }
 
         public remove() {
-            clearTimeout(this._instructionTimer);
+            clearTimeout(this._addTimer);
             dashboard.widgetRegistry().deregister(WIDGET_ID);
         }
     }

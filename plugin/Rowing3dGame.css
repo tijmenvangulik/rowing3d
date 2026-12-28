@@ -12,6 +12,3 @@
 .rowing3d-filled {position:fixed; z-index:2000;}
 /* above the toolbar of the app */
 .grid-stack > .grid-stack-item > .grid-stack-item-content.rowing3d-filled-widget {z-index:2000 !important; overflow:visible !important;}
-.rowing3d-instruction {margin:6px 0 0; padding-left:20px; text-align:left;}
-/* at the bottom, because the message explains the buttons at the top */
-[data-notify=container]:has(.rowing3d-instruction) {top:auto !important; bottom:20px;}
