@@ -38,7 +38,7 @@ import { chooser, courseFor, spawn, spawnQuery } from './maps'
 import type { QuakeDrive } from './game/quakeDrive'
 import type { SceneContext, SceneGroup } from './noclip/SceneBase'
 import { Pilot } from './game/pilot'
-import { ErgometerLink, host, linked, parseMessage, separate } from './ergometer'
+import { controlQuery, external, listen, sendReady } from './external'
 
 declare global {
   interface Window { debug?: boolean, main: { viewer:Viewer, ui:UI, toplevel:HTMLElement, canvas:HTMLCanvasElement } }
@@ -58,13 +58,7 @@ if(revision) {
   get('restart').after(reload)
 }
 async function boot() {
-  document.body.classList.toggle('linked',linked)
-  if(separate && document.fullscreenEnabled) {
-    const button=get('fullscreen')
-    button.hidden=false
-    button.onclick=()=>void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(console.warn)
-    document.addEventListener('fullscreenchange',()=>{button.textContent=document.fullscreenElement?'Exit full screen':'Full screen'})
-  }
+  document.body.classList.toggle('external',external)
   await loadCatalog()
   await loadRustLib()
   const canvas=document.querySelector('canvas')!
@@ -261,18 +255,7 @@ async function boot() {
     if(!auto && !editing && !crossing && !params.has('scout') && (lake || free)) log.stroke(mapId)
   }
   get('row').onclick=stroke
-  const machine=linked?new ErgometerLink():undefined
-  if(machine) {
-    window.addEventListener('message',e=>{
-      if(e.source!==host) return
-      const message=parseMessage(e.data)
-      if(message?.type==='data') machine.data(message.data)
-      else if(message) {
-        machine.stroke()
-        if(!document.querySelector('dialog[open]')) stroke()
-      }
-    })
-  }
+  const link=external?listen(()=>{if(!document.querySelector('dialog[open]')) stroke()}):undefined
   get('auto').onclick=()=>{
     auto=!auto
     get('auto').textContent=auto?'Stop cruise':'Cruise'
@@ -304,7 +287,7 @@ async function boot() {
     get('drive').setAttribute('aria-pressed',String(roaming||!!lake?.drive))
   }
   const toggleDrive=()=>{
-    if(linked || crossing || !lake || editing || tuning.openVR) return
+    if(external || crossing || !lake || editing || tuning.openVR) return
     prepareNext()
     if(free) {
       if(!roaming) mat4.copy(free.pose,lake.pose)
@@ -317,7 +300,7 @@ async function boot() {
   get('overlay').addEventListener('click',()=>{if(!editing) canvas.focus()})
   window.addEventListener('keydown',e=>{
     if(crossing || editing || tuning.openVR || e.repeat || document.querySelector('dialog[open]')) return
-    if(e.code==='Space') { e.preventDefault();if(!linked) stroke() }
+    if(e.code==='Space') { e.preventDefault();if(!external) stroke() }
     if(e.code==='KeyR') restart()
     if(e.code==='KeyM') get('sound').click()
     if(e.code==='KeyT') trails.click()
@@ -514,7 +497,7 @@ async function boot() {
       GlobalSaveManager.setCurrentSceneDescId(id)
       ui.setScenePanels(panels)
       ui.sceneChanged()
-      history.replaceState(null,'',location.pathname+(selected?spawnQuery(start):'')+'#'+id)
+      history.replaceState(null,'',location.pathname+(selected?spawnQuery(start):controlQuery)+'#'+id)
       get('map').textContent=target.name+'  ▾'
       sound?.dispose()
       sound=soundtrack()
@@ -559,12 +542,12 @@ async function boot() {
       if(context && !tracked) seat.motion.reset()
       const head=tracked?seat.sample(pose,dt):null
       const held=(key:string)=>Number(viewer.inputManager.isKeyDown(key))
-      // On the rowing machine the boat follows the default route.
-      const x=machine?0:head?.lean ?? (held('ArrowRight')-held('ArrowLeft'))*.14
-      if(head?.stroke && !machine) stroke()
+      // With external control the boat follows the default route.
+      const x=external?0:head?.lean ?? (held('ArrowRight')-held('ArrowLeft'))*.14
+      if(head?.stroke && !external) stroke()
       if(!context||head) {
         if(auto) rowing.speed=bsp?2:lake?.accelerator?Math.max(5,rowing.speed):5
-        const accelerator=machine?undefined:lake?.accelerator
+        const accelerator=external?undefined:lake?.accelerator
         // Free drive mutates its pose in place. Capture the start before moving.
         const start=accelerator?lake!.pose:undefined
         const x0=start?.[12]??0,z0=start?.[14]??0
@@ -573,10 +556,11 @@ async function boot() {
         // Cruise holds its pace. Manual vertical movement in the flying
         // camera has no ground slope and must not generate free thrust.
         const grade=auto || roaming || !tuning.values.terrain ? 0 : lake!.grade
-        if(machine) {
-          const travelled=machine.advance(step,dt)
-          rowing.drive(machine.speed,travelled,machine.strokesPerMinute)
-        } else rowing.advance(step,dt,grade)
+        rowing.advance(step,dt,grade)
+        if(link) {
+          rowing.distance=before+link.advance(step,dt)
+          rowing.speed=link.speed
+        }
         const metres=rowing.distance-before
         if(roaming) {
           const lift=head?.lift??(held('ArrowUp')-held('ArrowDown'))
@@ -658,7 +642,7 @@ async function boot() {
       get('distance').textContent=rowing.distance.toFixed(0)
       get('speed').textContent=rowing.speed.toFixed(1)
       get('fork').textContent=prompt==='Free drive'?'':prompt
-      hint.textContent=machine?(rowing.distance>0?'':'Start rowing on your ergometer'):roaming?'← → steer  ·  ↑ ↓ height  ·  Space to row':lake?.drive?'Lean or hold ← / → to steer  ·  F to join':v?.fork?'Lean or hold ← / → to choose a route':'Space to row  ·  Lean at forks in VR'
+      hint.textContent=external?(rowing.distance>0?'':'Start rowing'):roaming?'← → steer  ·  ↑ ↓ height  ·  Space to row':lake?.drive?'Lean or hold ← / → to steer  ·  F to join':v?.fork?'Lean or hold ← / → to choose a route':'Space to row  ·  Lean at forks in VR'
     }
     const preview=!crossing && !editing && (tuning.openVR || get('tuning').matches('[open]'))
     sound?.update(playing || preview,seat.boat[12]/seat.worldScale,-seat.boat[14]/seat.worldScale,seat.boat[13]/seat.worldScale)
@@ -729,11 +713,7 @@ async function boot() {
     requestAnimationFrame(desktop)
   }
   requestAnimationFrame(desktop)
-  if(machine) {
-    // The place lets the plugin show the same map when it moves the game to another window.
-    host!.postMessage({source:'rowing3d',type:'ready',place:location.search+location.hash},'*')
-    return
-  }
+  if(external) sendReady()
   await startInstalledXR(
     'getDigitalGoodsService' in window && typeof window.getDigitalGoodsService==='function',
     navigator.xr,

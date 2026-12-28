@@ -125,27 +125,61 @@ The full Vite catalog remains available with `npm run dev`.
 Use `node tools/check-sunspire-build.mjs` to smoke-test the standalone output
 in Chromium with external requests blocked.
 
-## Ergometer Space
+## External control API
 
-This fork also has a plugin for [Ergometer Space](https://ergometer-space.org), in
-`plugin/`. It shows the game in a widget and lets the rowing machine move the boat.
-The game receives `data` and `stroke` messages with `postMessage` (see
-`src/ergometer.ts`), takes its speed and metres from the machine and follows the
-default route. The game can also run in a separate window, for a second screen.
-Hills, rings, Cruise and head strokes have no effect there.
+Another web app can show the game and move the boat, for example with the data of a
+real rowing machine. [Ergometer Space](https://ergometer-space.org) uses it for
+Concept2 machines. The API is off by default: without `?control=external` in the
+address the game does not change. The code is in `src/external.ts`.
 
-`npm run build:ergometer` makes `dist-ergometer/` with the eight original maps and
-`plugin/Rowing3dGame.json`. The GitHub workflow publishes it on each push to `main`:
+Show `https://traverseda.github.io/rowing/?control=external` in an iframe. The game and
+the page around it then send each other messages with `postMessage`:
 
-- game: https://tijmenvangulik.github.io/rowing3d/
-- plugin: https://tijmenvangulik.github.io/rowing3d/plugin/Rowing3dGame.json
+| Direction | Message | Meaning |
+| --- | --- | --- |
+| game → app | `{source:'stillwater', type:'ready', version:1, place}` | The game is loaded. Earlier messages are lost. |
+| app → game | `{target:'stillwater', type:'data', speed, distance}` | The current values of the rower. |
+| app → game | `{target:'stillwater', type:'stroke'}` | The rower starts a stroke. |
 
-To test locally, run `npm run start:ergometer`. In Ergometer Space, open Plugins and
-use Add from file with `dist-ergometer/plugin/Rowing3dGame.json`. Then edit the
-details of the plugin and change its Url to
-`http://localhost:8090/plugin/Rowing3dGame.json`. The plugin now loads the game from
-the local web site, and its update button loads a new version of the plugin.
-With another Url it uses `GAME_URL` in `plugin/Rowing3dGame.ts`.
+- `ready` comes again when the rider chooses another map, because the page reloads.
+  `place` is the query and hash of the game. Add it to the address of the game to
+  open the same map again.
+- `speed` is in m/s, with a maximum of 15. The boat goes to this speed smoothly.
+- `distance` is optional: the total metres of the workout. It keeps the metres of the
+  game equal to those of the app. A lower value starts a new workout.
+- `stroke` plays the oars and counts for the stroke rate and the statistics. It does
+  not change the speed.
+- Send `data` when a value changes. The boat stops after 5 seconds without a `stroke`
+  or new `data`. A message with the same `distance` as before is not new.
+- The game ignores messages with invalid values, and messages from other windows.
+
+The boat follows the default route. Steering, Cruise, Free drive, hills and boost
+rings have no effect, and the buttons for them are hidden.
+
+This example moves the boat with a slider. Save it as an HTML file on a web server:
+
+```html
+<!doctype html>
+<title>Stillwater external control</title>
+<label>Speed <input id="speed" type="range" min="0" max="6" step="0.1" value="3"></label>
+<iframe id="game" width="960" height="600" allow="autoplay; fullscreen; xr-spatial-tracking"></iframe>
+<script>
+  const address='https://traverseda.github.io/rowing/'
+  const origin=new URL(address).origin
+  const frame=document.getElementById('game')
+  const speed=document.getElementById('speed')
+  const send=message=>frame.contentWindow.postMessage({target:'stillwater',...message},origin)
+  let loaded=false
+
+  addEventListener('message',event=>{
+    if(event.source!==frame.contentWindow || event.origin!==origin) return
+    if(event.data?.source==='stillwater' && event.data.type==='ready') loaded=true
+  })
+  setInterval(()=>{if(loaded) send({type:'data',speed:Number(speed.value)})},500)
+  setInterval(()=>{if(loaded && Number(speed.value)) send({type:'stroke'})},2500)
+  frame.src=address+'?control=external'
+</script>
+```
 
 ## Water rendering
 

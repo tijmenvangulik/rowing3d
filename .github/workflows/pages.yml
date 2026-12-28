@@ -28,12 +28,27 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # This fork publishes the game and the plugin for Ergometer Space.
-      - run: npm run build:ergometer
+      - run: npm run build
+        env:
+          VITE_BASE_PATH: /rowing3d/
+      - run: npx playwright-core install --with-deps chromium
+      - name: Check eight rides and devlog navigation
+        env:
+          VITE_BASE_PATH: /rowing3d/
+        run: |
+          export CHROME="$(node --input-type=module -e 'import {chromium} from "playwright-core";console.log(chromium.executablePath())')"
+          node tools/check-lineup.mjs
+          node tools/smoke-pages.mjs
+      # The plugin for Ergometer Space moved to another repository. People who
+      # installed it from this site still get new versions here.
+      - name: Copy the Ergometer Space plugin
+        run: |
+          mkdir -p dist/plugin
+          curl -fsSL -o dist/plugin/Rowing3dGame.json https://raw.githubusercontent.com/tijmenvangulik/Ergometerspace/master/data/plugins/TijmenVanGulik/Stillwater/Rowing3dGame.json
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: dist-ergometer
+          path: dist
 
   deploy:
     if: github.event_name != 'pull_request'

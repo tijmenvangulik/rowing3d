@@ -227,5 +227,5 @@ body > canvas.crossing {opacity:0}
 #stats #stats-warning {color:#ffc693}
 #stats-export {margin-top:14px}
 
-/* In Ergometer Space the rowing machine moves the boat along the default route. */
-body.linked :is(#fork,#studio,#debug,#drive,#auto,#row,.ride-controls,#handling,#tracking,#copy-tuning) {display:none!important}
+/* With external control another app moves the boat along the default route. */
+body.external :is(#fork,#studio,#debug,#drive,#auto,#row,.ride-controls,#handling,#tracking,#copy-tuning) {display:none!important}
