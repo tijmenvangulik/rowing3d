@@ -1,5 +1,6 @@
 import { placeName } from './game/placeNames'
 import { tests, toggleCatalog } from './catalog'
+import { linked } from './ergometer'
 import { regions } from './game/regions'
 import { aurora } from './game/aurora'
 import { coral } from './game/coral'
@@ -16,7 +17,8 @@ courses.push(sunspire)
 if(import.meta.env.MODE!=='sunspire')courses.push(coral,aurora,...regions.map(r=>r.course))
 export const courseFor=(scene:string)=>courses.find(c=>c.scene===scene)??tests?.courses.find(c=>c.scene===scene)
 const query=new URLSearchParams(location.search)
-export const spawn=query.get('spawn')??undefined
+const requested=query.get('spawn')??undefined
+export const spawn=linked && requested?.startsWith('free-')?undefined:requested
 
 export function spawnQuery(start:string) {
   const params=new URLSearchParams({spawn:start})
@@ -131,7 +133,7 @@ export function chooser(db:SceneDatabase,current:string,onClear:(id:string,cours
         for(const key of starts.slice(initial)) group.append(new Option(placeName(c,key),key))
         select.append(group)
       }
-      select.add(new Option('Free drive','free-0'))
+      if(!linked) select.add(new Option('Free drive','free-0'))
       const total=Object.keys(c.nodes).filter(id=>!c.portals?.[id]).length
       el('unlock-count').textContent=starts.length+' / '+total+' available'
       const start=new URLSearchParams(location.search).get('spawn')

@@ -25,12 +25,21 @@ export class Rowing {
     this.boostRemaining=seconds
   }
 
+  // The rowing machine supplies the speed, the metres and the stroke rate.
+  private machineSpm?:number
+  drive(speed:number,metres:number,spm:number) {
+    this.speed=speed
+    this.distance+=metres
+    this.machineSpm=spm
+  }
+
   strokes = 0
   private elapsed = 0
   private recent:number[] = []
 
   // Average the last three intervals. Let cadence fall during a pause.
   get spm() {
+    if(this.machineSpm!==undefined) return Math.round(this.machineSpm)
     if(this.recent.length<2) return 0
     const last=this.recent[this.recent.length-1]
     const interval=(last-this.recent[0])/(this.recent.length-1)

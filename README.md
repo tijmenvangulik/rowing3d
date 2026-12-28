@@ -125,6 +125,27 @@ The full Vite catalog remains available with `npm run dev`.
 Use `node tools/check-sunspire-build.mjs` to smoke-test the standalone output
 in Chromium with external requests blocked.
 
+## Ergometer Space
+
+This fork also has a plugin for [Ergometer Space](https://ergometer-space.org), in
+`plugin/`. It shows the game in a widget and lets the rowing machine move the boat.
+The game receives `data` and `stroke` messages with `postMessage` (see
+`src/ergometer.ts`), takes its speed and metres from the machine and follows the
+default route. Hills, rings, Cruise and head strokes have no effect there.
+
+`npm run build:ergometer` makes `dist-ergometer/` with the eight original maps and
+`plugin/Rowing3dGame.json`. The GitHub workflow publishes it on each push to `main`:
+
+- game: https://tijmenvangulik.github.io/rowing3d/
+- plugin: https://tijmenvangulik.github.io/rowing3d/plugin/Rowing3dGame.json
+
+To test locally, run `npm run start:ergometer`. In Ergometer Space, open Plugins and
+use Add from file with `dist-ergometer/plugin/Rowing3dGame.json`. Then edit the
+details of the plugin and change its Url to
+`http://localhost:8090/plugin/Rowing3dGame.json`. The plugin now loads the game from
+the local web site, and its update button loads a new version of the plugin.
+With another Url it uses `GAME_URL` in `plugin/Rowing3dGame.ts`.
+
 ## Water rendering
 
 All eight maps share the sky, water and reflection programs in `src/render/water.ts`,

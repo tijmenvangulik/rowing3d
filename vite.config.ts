@@ -10,7 +10,7 @@ const installed=existsSync(maps)?readdirSync(maps).filter(f=>/^[a-zA-Z0-9_-]+\.b
 function rideAssets():Plugin {
   return {
     name:'ride-assets',
-    apply:(_,env)=>env.command==='build' && env.mode!=='sunspire',
+    apply:(_,env)=>env.command==='build' && env.mode!=='sunspire' && env.mode!=='ergometer',
     config() {
       return {publicDir:false,build:{
         outDir:'dist',
@@ -44,7 +44,7 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins:[rideAssets(),{
     name:'standalone-viewer',
-    apply:(_,env)=>env.mode==='sunspire',
+    apply:(_,env)=>env.mode==='sunspire' || env.mode==='ergometer',
     config() {
       return {resolve:{alias:{
         './testScenes':new URL('./src/islandOnly.ts',import.meta.url).pathname,

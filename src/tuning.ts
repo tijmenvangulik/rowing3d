@@ -3,6 +3,7 @@ import { placeName } from './game/placeNames'
 import type { GameChoice, RouteChoice } from './maps'
 import library from './game/music.json'
 import islandMix from '../soundtracks/sunspire.json'
+import rideMusic from './game/rideMusic.json'
 import { profiles, seed } from './saves'
 import { Voyage } from './game/course'
 import { calibrationKey } from './game/profiles'
@@ -11,7 +12,8 @@ import { trackingDefaults } from './game/motion'
 
 const revision=import.meta.env.DEV && new URL(import.meta.url).pathname.match(/^\/__ride\/([a-f0-9]{6})/)?.[1]
 const defaults={...boatDefaults,...trackingDefaults,musicPercent:30,musicChoice:0,xrAA:0}
-const music=import.meta.env.MODE==='sunspire'?library.filter(m=>m.file===islandMix.music):library
+const music=import.meta.env.MODE==='sunspire'?library.filter(m=>m.file===islandMix.music)
+  :import.meta.env.MODE==='ergometer'?library.filter(m=>rideMusic.includes(m.file)):library
 const choices=['Course default','Off',...music.map(m=>m.title)]
 const edgeModes=['Auto','FXAA','4× MSAA']
 type Key=keyof typeof defaults

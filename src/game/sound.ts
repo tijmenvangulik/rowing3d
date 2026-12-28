@@ -1,4 +1,5 @@
 import { sitePath } from '../paths.ts'
+import { linked } from '../ergometer.ts'
 
 export type Track = {
   file:string
@@ -70,7 +71,8 @@ export class Sound {
       if(this.context.state==='suspended') void this.context.resume()
     }
     // In-app map changes can happen after the initial user gesture.
-    if(navigator.userActivation?.hasBeenActive) unlock()
+    // Ergometer Space starts the game with a click outside this frame.
+    if(navigator.userActivation?.hasBeenActive || linked) unlock()
     const {signal}=this.events
     window.addEventListener('click',unlock,{signal})
     window.addEventListener('keydown',e=>{if(!e.repeat) unlock()},{signal})
