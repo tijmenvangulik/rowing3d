@@ -38,7 +38,7 @@ import { chooser, courseFor, spawn, spawnQuery } from './maps'
 import type { QuakeDrive } from './game/quakeDrive'
 import type { SceneContext, SceneGroup } from './noclip/SceneBase'
 import { Pilot } from './game/pilot'
-import { ErgometerLink, linked, parseMessage } from './ergometer'
+import { ErgometerLink, host, linked, parseMessage, separate } from './ergometer'
 
 declare global {
   interface Window { debug?: boolean, main: { viewer:Viewer, ui:UI, toplevel:HTMLElement, canvas:HTMLCanvasElement } }
@@ -59,6 +59,12 @@ if(revision) {
 }
 async function boot() {
   document.body.classList.toggle('linked',linked)
+  if(separate && document.fullscreenEnabled) {
+    const button=get('fullscreen')
+    button.hidden=false
+    button.onclick=()=>void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(console.warn)
+    document.addEventListener('fullscreenchange',()=>{button.textContent=document.fullscreenElement?'Exit full screen':'Full screen'})
+  }
   await loadCatalog()
   await loadRustLib()
   const canvas=document.querySelector('canvas')!
@@ -258,7 +264,7 @@ async function boot() {
   const machine=linked?new ErgometerLink():undefined
   if(machine) {
     window.addEventListener('message',e=>{
-      if(e.source!==window.parent) return
+      if(e.source!==host) return
       const message=parseMessage(e.data)
       if(message?.type==='data') machine.data(message.data)
       else if(message) {
@@ -724,7 +730,8 @@ async function boot() {
   }
   requestAnimationFrame(desktop)
   if(machine) {
-    window.parent.postMessage({source:'rowing3d',type:'ready'},'*')
+    // The place lets the plugin show the same map when it moves the game to another window.
+    host!.postMessage({source:'rowing3d',type:'ready',place:location.search+location.hash},'*')
     return
   }
   await startInstalledXR(

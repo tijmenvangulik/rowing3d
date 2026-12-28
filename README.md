@@ -131,7 +131,8 @@ This fork also has a plugin for [Ergometer Space](https://ergometer-space.org), 
 `plugin/`. It shows the game in a widget and lets the rowing machine move the boat.
 The game receives `data` and `stroke` messages with `postMessage` (see
 `src/ergometer.ts`), takes its speed and metres from the machine and follows the
-default route. Hills, rings, Cruise and head strokes have no effect there.
+default route. The game can also run in a separate window, for a second screen.
+Hills, rings, Cruise and head strokes have no effect there.
 
 `npm run build:ergometer` makes `dist-ergometer/` with the eight original maps and
 `plugin/Rowing3dGame.json`. The GitHub workflow publishes it on each push to `main`:

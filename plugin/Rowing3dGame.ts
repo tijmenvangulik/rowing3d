@@ -3,7 +3,7 @@
  * Original game by traverseda: https://traverseda.github.io/rowing/
  * The version for Ergometer Space: https://github.com/tijmenvangulik/rowing3d (AGPL-3.0)
  *
- * The game runs in an iframe. This plugin sends it the rowing data with postMessage, the game answers with a "ready"
+ * The game runs in an iframe, or in a separate window for a second screen. This plugin sends it the rowing data with postMessage, the game answers with a "ready"
  * message each time it is (re)loaded (see src/ergometer.ts in the game). The game and this plugin are hosted together.
  */
 namespace tijmenvangulik_rowing3d {
@@ -13,6 +13,8 @@ namespace tijmenvangulik_rowing3d {
     const ORIGINAL_URL = 'https://traverseda.github.io/rowing/';
     const SOURCE_URL = 'https://github.com/tijmenvangulik/rowing3d';
     const GAME_URL = 'https://tijmenvangulik.github.io/rowing3d/';
+    /** the game only accepts data in a separate window with this name */
+    const WINDOW_NAME = 'ergometerspace_rowing3d';
     /** a number, because the const enum pm3.StrokePhase does not exist when the app runs */
     const DRIVE = 2;
 
@@ -29,6 +31,11 @@ namespace tijmenvangulik_rowing3d {
 
     class Rowing3dWidget extends ergometerWidgets.ErgometerWidget {
         private _frame: HTMLIFrameElement;
+        /** the separate window. There is one game: in the iframe or in this window */
+        private _window: Window;
+        private _windowTimer: number;
+        /** the query and hash of the game, which contain the chosen map */
+        private _place = '';
         private _strokeData: pm3.StrokeData;
         private _strokeCount = 0;
         /** the monitor sends stroke phases, otherwise the strokes come from the stroke count */
@@ -38,6 +45,8 @@ namespace tijmenvangulik_rowing3d {
         private _keyHandler = (event: KeyboardEvent) => {
             if (event.key == 'Escape' && this.$container) this.setFilled(false);
         };
+
+        private _closeHandler = () => this.closeWindow();
 
         constructor(controller: dashboard.Controller) {
             super(controller);
@@ -51,17 +60,25 @@ namespace tijmenvangulik_rowing3d {
             this.$container.append(`
               <div class="rowing3d">
                 <div class="rowing3d-start" style="background-image:linear-gradient(#0c1e2b66,#0c1e2bcc),url('${gameUrl()}thumbnails/Aurora.jpg')">
-                  <button type="button" class="btn btn-primary btn-lg rowing3d-play"><i class="ti-player-play"></i> Start the 3D game</button>
+                  <div class="rowing3d-info">The game runs in a separate window.</div>
+                  <button type="button" class="btn btn-primary btn-lg rowing3d-play"><i class="ti-player-play"></i> <span>Start the 3D game</span></button>
+                  <button type="button" class="btn btn-default btn-lg rowing3d-open"><i class="ti-external-link"></i> <span>Open in a separate window</span></button>
                   <div class="rowing3d-credit">
                     <b>Stillwater</b>, original game by traverseda:
                     <a href="${ORIGINAL_URL}" target="_blank" rel="noopener">traverseda.github.io/rowing</a><br>
                     Open source (AGPL-3.0): <a href="${SOURCE_URL}" target="_blank" rel="noopener">source code</a>
                   </div>
                 </div>
+                <button type="button" class="rowing3d-window" title="Open in a separate window" aria-label="Open in a separate window"><i class="ti-external-link"></i></button>
                 <button type="button" class="rowing3d-fullscreen" title="Full screen" aria-label="Full screen"><i class="ti-arrows-maximize"></i></button>
               </div>`);
             this.$container.find('.rowing3d-play').on('click', () => this.startGame());
             this.$container.find('.rowing3d-fullscreen').on('click', () => this.toggleFullScreen());
+            this.$container.find('.rowing3d-open, .rowing3d-window').on('click', () => this.openWindow());
+            //on a phone the app would go to the background
+            if (utilities.isCordova() || utilities.isMobileBrowser())
+                this.$container.find('.rowing3d-open, .rowing3d-window').remove();
+            this.showState();
         }
 
         public loaded() {
@@ -71,6 +88,7 @@ namespace tijmenvangulik_rowing3d {
             window.addEventListener('message', this._messageHandler);
             document.addEventListener('fullscreenchange', this._fullScreenHandler);
             document.addEventListener('keydown', this._keyHandler);
+            window.addEventListener('pagehide', this._closeHandler);
         }
 
         public beforeUnload() {
@@ -80,34 +98,88 @@ namespace tijmenvangulik_rowing3d {
             window.removeEventListener('message', this._messageHandler);
             document.removeEventListener('fullscreenchange', this._fullScreenHandler);
             document.removeEventListener('keydown', this._keyHandler);
+            window.removeEventListener('pagehide', this._closeHandler);
+            this.closeWindow();
             if (this.isFullScreen()) document.exitFullscreen();
-            if (this._frame) {
-                this._frame.remove();
-                this._frame = null;
-            }
+            this.removeFrame();
         }
 
         //------------------------------- the game -------------------------------
         private startGame() {
             if (this._frame) return;
+            this.closeWindow();
             const frame = document.createElement('iframe');
             frame.title = '3D rowing game Stillwater';
             frame.setAttribute('allow', 'autoplay; xr-spatial-tracking; gamepad');
-            frame.src = gameUrl();
+            frame.src = gameUrl() + this._place;
             this._frame = frame;
             this.$container.find('.rowing3d').prepend(frame);
-            this.$container.find('.rowing3d-start').hide();
+            this.showState();
+        }
+
+        private removeFrame() {
+            if (!this._frame) return;
+            this._frame.remove();
+            this._frame = null;
+        }
+
+        /** opens the game in a separate window, or brings that window to the front */
+        private openWindow() {
+            if (this._window && !this._window.closed) {
+                this._window.focus();
+                return;
+            }
+            const gameWindow = window.open(gameUrl() + this._place, WINDOW_NAME, 'popup,width=1280,height=800');
+            if (!gameWindow) {
+                app.showTopError('The browser blocked the window of the 3D game. Allow pop-ups for this web site and try again.');
+                return;
+            }
+            if (this.isFullScreen()) document.exitFullscreen();
+            this.setFilled(false);
+            this.removeFrame();
+            this._window = gameWindow;
+            //another web site can not tell that its window is closed
+            this._windowTimer = window.setInterval(() => {
+                if (this._window.closed) this.closeWindow();
+            }, 1000);
+            this.showState();
+        }
+
+        private closeWindow() {
+            if (!this._window) return;
+            clearInterval(this._windowTimer);
+            this._window.close();
+            this._window = null;
+            this.showState();
+        }
+
+        private showState() {
+            if (!this.$container) return;
+            const separate = !!this._window;
+            this.$container.find('.rowing3d-start').toggle(!this._frame);
+            this.$container.find('.rowing3d-info').toggle(separate);
+            this.$container.find('.rowing3d-window').toggle(!!this._frame);
+            this.$container.find('.rowing3d-fullscreen').toggle(!separate);
+            this.$container.find('.rowing3d-play span').text(separate ? 'Back to the widget' : 'Start the 3D game');
+            this.$container.find('.rowing3d-open span').text(separate ? 'Show window' : 'Open in a separate window');
+        }
+
+        private get gameWindow(): Window {
+            return this._window || (this._frame && this._frame.contentWindow);
         }
 
         private gameMessage(event: MessageEvent) {
-            if (!this._frame || event.source !== this._frame.contentWindow) return;
-            if (event.data && event.data.source === 'rowing3d' && event.data.type === 'ready') this.sendData();
+            if (!this.gameWindow || event.source !== this.gameWindow || event.origin !== new URL(gameUrl()).origin) return;
+            const message = event.data;
+            if (!message || message.source !== 'rowing3d' || message.type !== 'ready') return;
+            if (typeof message.place == 'string' && /^([?#]|$)/.test(message.place)) this._place = message.place;
+            this.sendData();
         }
 
         private send(message: { [name: string]: any }) {
-            if (!this._frame || !this._frame.contentWindow) return;
+            if (!this.gameWindow) return;
             message.target = 'rowing3d';
-            this._frame.contentWindow.postMessage(message, new URL(gameUrl()).origin);
+            this.gameWindow.postMessage(message, new URL(gameUrl()).origin);
         }
 
         private sendData() {

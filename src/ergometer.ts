@@ -1,8 +1,20 @@
-// Ergometer Space shows the game in an iframe and sends the values of the
-// rowing machine with postMessage. The machine then moves the boat.
+// Ergometer Space shows the game in an iframe or in a separate window and sends
+// the values of the rowing machine with postMessage. The machine then moves the boat.
 export type ErgometerData={speed:number,distance:number,strokesPerMinute:number,strokeCount:number}
 
-export const linked=typeof window!=='undefined' && import.meta.env?.MODE==='ergometer' && window.parent!==window
+// The plugin gives the separate window this name. It survives the reload after a
+// map change, and a link from another web site still opens the normal game.
+const windowName='ergometerspace_rowing3d'
+
+export function findHost(w:Pick<Window,'parent'|'opener'|'name'>):Window|undefined {
+  if(w.parent!==w as unknown) return w.parent
+  return w.name===windowName && w.opener?w.opener:undefined
+}
+
+// The window of Ergometer Space.
+export const host=typeof window!=='undefined' && import.meta.env?.MODE==='ergometer'?findHost(window):undefined
+export const linked=!!host
+export const separate=linked && window.parent===window
 
 // The monitor sends nothing when the rower stops. Slow strokes take about 4 s.
 const silence=5

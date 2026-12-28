@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ErgometerLink, parseMessage } from '../src/ergometer.ts'
+import { ErgometerLink, findHost, parseMessage } from '../src/ergometer.ts'
 
 const data=(speed:number,distance:number)=>({speed,distance,strokesPerMinute:24,strokeCount:1})
 function run(link:ErgometerLink,seconds:number) {
@@ -89,4 +89,18 @@ test('invalid messages are ignored',()=>{
   for(const bad of [null,'x',{},{...ok,target:'other'},{...ok,speed:NaN},{...ok,speed:'4'},{...ok,distance:-1},{...ok,type:'other'},{...ok,strokeCount:undefined}])
     assert.equal(parseMessage(bad),undefined)
   assert.deepEqual(parseMessage({...ok,speed:99}),{type:'data',data:data(15,10)})
+})
+
+test('only the iframe and the window of the plugin have a host',()=>{
+  const app={} as Window
+  const open=(name:string,opener:Window|null,parent?:Window)=>{
+    const w={name,opener} as {name:string,opener:Window|null,parent:Window}
+    w.parent=parent??w as unknown as Window
+    return findHost(w)
+  }
+  assert.equal(open('',null,app),app)
+  assert.equal(open('ergometerspace_rowing3d',app),app)
+  assert.equal(open('other',app),undefined)
+  assert.equal(open('ergometerspace_rowing3d',null),undefined)
+  assert.equal(open('',null),undefined)
 })
